@@ -80,6 +80,290 @@ namespace ComMP.Infrastructure.Persistence.Migrations
                     b.ToTable("audit_event", "commp");
                 });
 
+            modelBuilder.Entity("ComMP.Domain.Courses.Course", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("branch_id");
+
+                    b.Property<int?>("Capacity")
+                        .HasColumnType("integer")
+                        .HasColumnName("capacity");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("description");
+
+                    b.Property<DateOnly?>("EndsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("ends_on");
+
+                    b.Property<Guid?>("InstructorPersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("instructor_person_id");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<string>("Schedule")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("schedule");
+
+                    b.Property<DateOnly>("StartsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("starts_on");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("SubOrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sub_organization_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id")
+                        .HasName("pk_course");
+
+                    b.HasIndex("BranchId")
+                        .HasDatabaseName("ix_course_branch_id");
+
+                    b.HasIndex("InstructorPersonId")
+                        .HasDatabaseName("ix_course_instructor_person_id");
+
+                    b.HasIndex("OrganizationId")
+                        .HasDatabaseName("ix_course_organization_id");
+
+                    b.HasIndex("SubOrganizationId")
+                        .HasDatabaseName("ix_course_sub_organization_id");
+
+                    b.ToTable("course", "commp");
+                });
+
+            modelBuilder.Entity("ComMP.Domain.Courses.CourseEnrolment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("course_id");
+
+                    b.Property<DateTimeOffset>("EnrolledAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("enrolled_at_utc");
+
+                    b.Property<Guid>("EnrolledByPersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("enrolled_by_person_id");
+
+                    b.Property<Guid>("PersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("person_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("StatusChangedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("status_changed_at_utc");
+
+                    b.HasKey("Id")
+                        .HasName("pk_course_enrolment");
+
+                    b.HasIndex("PersonId")
+                        .HasDatabaseName("ix_course_enrolment_person_id");
+
+                    b.HasIndex("CourseId", "PersonId")
+                        .HasDatabaseName("ix_course_enrolment_course_id_person_id");
+
+                    b.ToTable("course_enrolment", "commp");
+                });
+
+            modelBuilder.Entity("ComMP.Domain.Events.CommunityEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("BranchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("branch_id");
+
+                    b.Property<int?>("Capacity")
+                        .HasColumnType("integer")
+                        .HasColumnName("capacity");
+
+                    b.Property<int>("ConfirmedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("confirmed_count");
+
+                    b.Property<Guid?>("CourseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("course_id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid>("CreatedByPersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_person_id");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("description");
+
+                    b.Property<DateTimeOffset?>("EndsAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at_utc");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("location");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<string>("RegistrationMode")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasColumnName("registration_mode");
+
+                    b.Property<DateTimeOffset>("StartsAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at_utc");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("SubOrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sub_organization_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("type");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Visibility")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("visibility");
+
+                    b.HasKey("Id")
+                        .HasName("pk_event");
+
+                    b.HasIndex("BranchId")
+                        .HasDatabaseName("ix_event_branch_id");
+
+                    b.HasIndex("CourseId")
+                        .HasDatabaseName("ix_event_course_id");
+
+                    b.HasIndex("OrganizationId")
+                        .HasDatabaseName("ix_event_organization_id");
+
+                    b.HasIndex("SubOrganizationId")
+                        .HasDatabaseName("ix_event_sub_organization_id");
+
+                    b.HasIndex("Status", "StartsAtUtc")
+                        .HasDatabaseName("ix_event_status_starts_at_utc");
+
+                    b.ToTable("event", "commp");
+                });
+
+            modelBuilder.Entity("ComMP.Domain.Events.EventRegistration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("DecidedByPersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by_person_id");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("event_id");
+
+                    b.Property<Guid?>("InvitedByPersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invited_by_person_id");
+
+                    b.Property<Guid>("PersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("person_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Id")
+                        .HasName("pk_event_registration");
+
+                    b.HasIndex("PersonId")
+                        .HasDatabaseName("ix_event_registration_person_id");
+
+                    b.HasIndex("EventId", "PersonId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_event_registration_event_id_person_id");
+
+                    b.ToTable("event_registration", "commp");
+                });
+
             modelBuilder.Entity("ComMP.Domain.IdentityAccess.BranchAccess", b =>
                 {
                     b.Property<Guid>("Id")
@@ -808,6 +1092,97 @@ namespace ComMP.Infrastructure.Persistence.Migrations
                         .HasName("pk_product_instance");
 
                     b.ToTable("product_instance", "commp");
+                });
+
+            modelBuilder.Entity("ComMP.Domain.Courses.Course", b =>
+                {
+                    b.HasOne("ComMP.Domain.Organization.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_course_branch_branch_id");
+
+                    b.HasOne("ComMP.Domain.People.Person", null)
+                        .WithMany()
+                        .HasForeignKey("InstructorPersonId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_course_person_instructor_person_id");
+
+                    b.HasOne("ComMP.Domain.Organization.OrganizationUnit", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_course_organization_organization_id");
+
+                    b.HasOne("ComMP.Domain.Organization.SubOrganization", null)
+                        .WithMany()
+                        .HasForeignKey("SubOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_course_sub_organization_sub_organization_id");
+                });
+
+            modelBuilder.Entity("ComMP.Domain.Courses.CourseEnrolment", b =>
+                {
+                    b.HasOne("ComMP.Domain.Courses.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_course_enrolment_course_course_id");
+
+                    b.HasOne("ComMP.Domain.People.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_course_enrolment_person_person_id");
+                });
+
+            modelBuilder.Entity("ComMP.Domain.Events.CommunityEvent", b =>
+                {
+                    b.HasOne("ComMP.Domain.Organization.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_event_branch_branch_id");
+
+                    b.HasOne("ComMP.Domain.Courses.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_event_course_course_id");
+
+                    b.HasOne("ComMP.Domain.Organization.OrganizationUnit", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_event_organization_organization_id");
+
+                    b.HasOne("ComMP.Domain.Organization.SubOrganization", null)
+                        .WithMany()
+                        .HasForeignKey("SubOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_event_sub_organization_sub_organization_id");
+                });
+
+            modelBuilder.Entity("ComMP.Domain.Events.EventRegistration", b =>
+                {
+                    b.HasOne("ComMP.Domain.Events.CommunityEvent", null)
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_event_registration_event_event_id");
+
+                    b.HasOne("ComMP.Domain.People.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_event_registration_person_person_id");
                 });
 
             modelBuilder.Entity("ComMP.Domain.IdentityAccess.BranchAccess", b =>

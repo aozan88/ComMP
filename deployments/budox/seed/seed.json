@@ -143,5 +143,93 @@
         }
       ]
     }
+  ],
+  "courses": [
+    {
+      "key": "boxing",
+      "title": "Boxen",
+      "schedule": "Mo/Mi 18:00–19:30",
+      "branch": "standort-demo",
+      "instructor": "lena",
+      "capacity": 20,
+      "startsInDays": -21,
+      "enrolments": [
+        "mert"
+      ]
+    },
+    {
+      "key": "mma",
+      "title": "MMA",
+      "schedule": "Di/Do 19:00–20:30",
+      "branch": "standort-demo",
+      "instructor": "lena",
+      "capacity": 20,
+      "startsInDays": -21,
+      "enrolments": []
+    },
+    {
+      "key": "kickboxing",
+      "title": "Kickboxen",
+      "schedule": "Mi 19:30–21:00",
+      "branch": "standort-demo",
+      "instructor": "lena",
+      "capacity": 20,
+      "startsInDays": -21,
+      "enrolments": []
+    },
+    {
+      "key": "taekwondo",
+      "title": "Taekwondo",
+      "schedule": "Sa 10:00–11:30",
+      "branch": "standort-demo",
+      "instructor": "lena",
+      "capacity": 20,
+      "startsInDays": -21,
+      "enrolments": []
+    }
+  ],
+  "events": [
+    {
+      "key": "fight-night",
+      "type": "sports",
+      "title": "Fight Night",
+      "description": "Öffentlicher Wettkampfabend.",
+      "location": "Standort Demo, Halle",
+      "branch": "standort-demo",
+      "startsInDays": 10,
+      "hour": 17,
+      "durationHours": 4,
+      "visibility": "Public",
+      "registrationMode": "Open",
+      "capacity": 150,
+      "createdBy": "jonas",
+      "registrations": [
+        {
+          "person": "sophie",
+          "status": "Confirmed"
+        }
+      ]
+    },
+    {
+      "key": "camp",
+      "type": "camp",
+      "title": "Trainingscamp (auf Einladung)",
+      "description": "Wochenendcamp für eingeladene Teilnehmende.",
+      "location": "Sportschule",
+      "branch": "standort-demo",
+      "startsInDays": 20,
+      "hour": 8,
+      "durationHours": 48,
+      "visibility": "Referral",
+      "registrationMode": "InviteOnly",
+      "capacity": 16,
+      "createdBy": "jonas",
+      "registrations": [
+        {
+          "person": "mert",
+          "status": "Invited"
+        }
+      ]
+    }
   ]
 }
