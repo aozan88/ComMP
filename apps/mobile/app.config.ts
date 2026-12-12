@@ -14,8 +14,9 @@ const apiUrl = process.env.COMMP_API_URL ?? defaultApiUrl;
 
 // EAS sets EAS_BUILD_PROFILE. Release builds (every profile except development-*) talk
 // to a hosted API: Android release builds refuse plain HTTP, so require an https URL.
+// The hosted URLs come from each profile's env in eas.json (one origin per product, O-1).
 const profile = process.env.EAS_BUILD_PROFILE ?? '';
-if (profile && !profile.startsWith('development') && !apiUrl.startsWith('https://')) {
+if (profile && !profile.startsWith('development') && (!process.env.COMMP_API_URL || !apiUrl.startsWith('https://'))) {
   throw new Error(`EAS profile "${profile}" needs COMMP_API_URL=https://... (got "${apiUrl}").`);
 }
 
@@ -35,9 +36,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   extra: {
     product: product.key,
     apiUrl,
-    // Shows the "fetch dev code" button outside development builds, for a hosted demo API
-    // that exposes the Development-only /api/dev/otp. Never set for real data.
-    demoTools: process.env.COMMP_DEMO_TOOLS === '1',
     // One EAS project per product (D-16); set EAS_PROJECT_ID for the product being built.
     ...(process.env.EAS_PROJECT_ID ? { eas: { projectId: process.env.EAS_PROJECT_ID } } : {}),
   },

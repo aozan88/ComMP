@@ -7,14 +7,40 @@
     "development-af": {
       "developmentClient": true,
       "distribution": "internal",
-      "android": { "buildType": "apk" },
-      "env": { "COMMP_PRODUCT": "af" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "COMMP_PRODUCT": "af"
+      }
     },
     "development-budox": {
       "developmentClient": true,
       "distribution": "internal",
-      "android": { "buildType": "apk" },
-      "env": { "COMMP_PRODUCT": "budox" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "COMMP_PRODUCT": "budox"
+      }
+    },
+    "preview-af": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "COMMP_PRODUCT": "af"
+      }
+    },
+    "preview-budox": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "COMMP_PRODUCT": "budox"
+      }
     }
   }
 }
