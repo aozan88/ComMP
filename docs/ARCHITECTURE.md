@@ -8,8 +8,10 @@
 ComMP-AF and ComMP-Budox are separate products at runtime:
 
 - separate app identity, name, icon, splash and theme;
+- separate infrastructure: hosts/servers, network, backups and monitoring;
 - separate backend deployment;
-- separate PostgreSQL database;
+- separate PostgreSQL server/instance and database, with a runtime role (no `CREATEDB`, access only to its own database) and a separate migration/owner role;
+- separate configuration and secrets;
 - separate object-storage bucket/prefix and credentials;
 - separate push credentials and app registrations;
 - separate OAuth/social provider credentials;
@@ -17,7 +19,9 @@ ComMP-AF and ComMP-Budox are separate products at runtime:
 - separate SMS/email provider configuration;
 - no cross-product identity federation or shared user data.
 
-They share the same source code and domain model. This is not a shared multi-tenant SaaS database.
+They share **only** the source code and domain model, because the domain is the same (owner decision O-1 in `DISCUSSION.md`, which replaces D-02). Nothing from infrastructure upward is shared, in any hosted environment (demo, staging, production), even with synthetic data. Each product can therefore run in its own region and provider without code changes (D-25). This is not a shared multi-tenant SaaS database.
+
+On a developer machine or in a cloud coding session, both products may run on the same computer, but each uses its own PostgreSQL instance and credentials.
 
 Within each product deployment, the application supports multiple branches and sub-organizations.
 
@@ -71,7 +75,7 @@ ComMP/
 └── README.md
 ```
 
-The exact physical layout can change, but module boundaries and deployment separation must remain explicit.
+The exact physical layout can change, but module boundaries and deployment separation must remain explicit. The layout actually adopted is in `DISCUSSION.md` D-01, D-04, D-05 and `CLAUDE_CODE_BRIEF.md` §4 (four backend projects with module folders, one web app, pnpm workspaces).
 
 ### Why not submodules now?
 
@@ -104,13 +108,13 @@ EF Core is the default persistence choice unless a specific technical reason fav
 
 | Module | Owns |
 |---|---|
-| IdentityAccess | Users, authentication links, role assignments, permissions, sessions |
+| IdentityAccess | User accounts, authentication links, permission-role assignments, permissions, sessions |
 | Organization | Organization profile, branches, sub-organizations, scope tree, settings |
-| People | Person profile, membership relationship, contact preferences, relationship follow-ups |
+| People | Person profile, organization relationships (Attendant/Member/Volunteer and their lifecycle), privacy-notice acknowledgements, consents, communication preferences, relationship follow-ups |
 | Events | Event definition, visibility, invitations, registrations, waitlists, attendance |
 | Courses | Course/program, instructor assignment, enrolment, attendance, milestones |
 | Finance | Dues plans, obligations, payment attempts, transactions, allocations, financial accounts, refunds |
-| Content | Canonical content, media metadata, editorial calendar, approvals, channel variants |
+| Content | Canonical content with publishing unit, media metadata and provenance, editorial calendar, approvals, channel variants |
 | Notifications | Preferences, schedules, templates, delivery attempts, in-app inbox |
 | Integrations | OAuth connections, provider capabilities, tokens, webhooks, health status |
 | Inventory | Products, suppliers, stock movements, orders |
@@ -132,23 +136,30 @@ Organization
       └── Program
 ```
 
-Person identity belongs to the application deployment's organization ecosystem. Roles and relationships are scoped:
+Person identity belongs to the application deployment's organization ecosystem. Relationships and permissions are two separate, scoped axes (`DISCUSSION.md` D-22, accepted by the owner):
 
 ```text
-Person
- ├── OrganizationMembership (Aktiffelsefe: Member)
- ├── ScopedRoleAssignment (GEA: Volunteer)
- ├── BranchMembership (Branch A: default)
- └── AdditionalBranchAccess (Branch B: authorized)
+Person                                   (may exist without a login)
+ ├── UserAccount                         (only when the person claims an account)
+ ├── OrganizationMembership (Aktiffelsefe: Member, active, default branch: Eskişehir)
+ ├── OrganizationMembership (GEA: Volunteer, active)
+ ├── ScopedRoleAssignment   (Eskişehir branch: Instructor, valid from/to)
+ ├── CourseEnrollment       (Tai Chi course: enrolled)
+ └── BranchAccess           (Branch B: authorized)
 ```
 
-GEA is modeled as a sub-organization/program inside the AF deployment, not as a separate tenant. A person can have different roles at AF and GEA.
+- `OrganizationMembership` holds the relationship: Attendant, Member or Volunteer, with a configurable lifecycle state (active, paused, ended). Guest is a public visitor or a person with no active relationship and needs no record.
+- `ScopedRoleAssignment` holds permissions only: Instructor, Editor, EventManager, Finance, BranchAdmin, OrgAdmin, Sysadmin, Owner. Each has a scope and a validity period.
+- A relationship never grants permissions. AF Member + GEA Volunteer cannot edit content without an Editor assignment.
+- There is no "Student" type. Course participation is `CourseEnrollment`, separate from organization membership; an instructor need not be an association member.
+
+GEA is modeled as a sub-organization/program inside the AF deployment, not as a separate tenant. A person can have different relationships and roles at AF and GEA.
 
 Budox is isolated in another deployment/database. Do not create a shared global person table.
 
 ### Default branch and context switching
 
-- Each active person membership has one default branch.
+- Each active organization membership has one default branch (the default branch belongs to the membership, not to global person identity).
 - Additional branch access is granted separately.
 - The user's normal experience opens in their default branch.
 - A manager may switch to another authorized branch from a visible context selector.
@@ -158,13 +169,12 @@ Budox is isolated in another deployment/database. Do not create a shared global 
 
 ## 6. RBAC and policy authorization
 
-Use role assignments + permissions + scope, not a hard-coded role hierarchy.
+Use permission-role assignments + permissions + scope, not a hard-coded role hierarchy. Relationships (Member, Volunteer, …) are not inputs to permission checks, except where a rule is explicitly about eligibility (e.g. a member-only event registration).
 
 Example:
-- User A: Member at organization scope.
-- User A: Volunteer at GEA sub-organization scope.
-- User A: Event Editor for one event.
-- User B: Branch Admin for Branch 1 and Member in Branch 2.
+- Person A: Member relationship at Aktiffelsefe; Volunteer relationship at GEA; no permissions from either.
+- Person A: EventManager role for one event.
+- Person B: BranchAdmin role for Branch 1 and Member relationship with default branch Branch 2.
 
 Authorization should be expressed through policy checks such as:
 - `People.Read` at branch scope;
@@ -174,6 +184,14 @@ Authorization should be expressed through policy checks such as:
 - `Event.Manage` for selected events.
 
 Never rely on hiding a UI button as the security boundary. Enforce permissions in application/API layer and test negative access cases.
+
+Scope enforcement (`DISCUSSION.md` D-13, revised):
+- authorization is evaluated from the complete set of the user's scoped role assignments, not from the active branch alone;
+- the active branch is UI context, not proof of authorization, and not necessarily the only scope a user may query (organization-level dashboards, content distributed across branches);
+- application queries are explicitly scope-aware;
+- EF Core global filters are a defensive default for hard boundaries only, never the sole branch authorization mechanism; any bypass is on a small audited allow-list enforced by an architecture test;
+- tests cover cross-branch, cross-sub-organization, course/event scope, context switching and organization-wide views;
+- PostgreSQL RLS may be evaluated later as a second layer, only if request scope can be safely set and reset under connection pooling and background jobs.
 
 ## 7. Financial model
 
@@ -212,6 +230,10 @@ Obligation created
 
 Never mark an obligation paid solely because the browser returns to a success URL. Webhook signature validation, idempotency and reconciliation are mandatory.
 
+Payment status shown on a profile is derived from obligations and allocations, per purpose and currency, never a manually maintained person field (D-07).
+
+Demo-1 uses `SimulatedPaymentProvider` behind the same provider interface (D-09): visibly labelled DEMO ONLY, impossible to configure as a production provider, using the same lifecycle and idempotency code as real adapters. Tests cover success, failure, cancellation, duplicate webhook, invalid signature, replay, partial allocation and refund. Simulator tests are not proof of a real PayTR/Stripe integration.
+
 ### Provider strategy
 
 - Türkiye: implement a provider interface; obtain written offers from PayTR and iyzico. PayTR currently advertises 7-day settlement rates starting at 2.19%, negotiated by business profile and volume. iyzico help center lists 4.29% + 0.25 TL for corporate merchants. These are not apples-to-apples until settlement, card mix, refunds, chargebacks, installment costs and VAT/BSMV terms are confirmed.
@@ -230,7 +252,8 @@ One content item is the source of truth:
 - language;
 - category/tags;
 - author/editor;
-- source/credit/rights metadata;
+- publishing unit (AF or GEA); branding resolves from it (D-17);
+- source/credit and rights provenance: creator/source, licence or permission basis, allowed channels/territories, review/expiry date, evidence/consent reference (D-26);
 - CTA and target URL;
 - publication window;
 - approval state.
@@ -287,6 +310,9 @@ Implementation rules:
 - generate optimized WebP/AVIF image variants and thumbnails;
 - limit upload size and allowed MIME types;
 - use signed upload URLs;
+- verify file signatures instead of trusting MIME headers; cap file size and pixel dimensions;
+- generate random server-side object keys;
+- strip EXIF/location metadata from public derivatives;
 - store metadata and object key in PostgreSQL, not binary files;
 - use lifecycle/retention rules for temporary assets;
 - keep public media separate from private member documents;
@@ -296,6 +322,8 @@ Implementation rules:
 Do not describe R2 as unlimited free storage.
 
 ## 10. Notifications
+
+Notifications are Demo-2 scope (D-14, D-23); nothing below is built in Demo-1.
 
 Start with Expo Notifications / Expo Push Service for mobile push. Expo abstracts much of the FCM/APNs delivery complexity and is free to use. The server sends push messages using the user's Expo push token.
 
@@ -318,7 +346,9 @@ Remote push requires proper credentials and development/production builds. Test 
 
 - Email/SMS OTP verifies control of a contact method; it does not automatically establish consent or legal basis for every processing purpose.
 - Collect the minimum profile fields.
-- Store explicit consent records with purpose, policy version, timestamp and withdrawal.
+- Keep separate records (D-24): (1) privacy-notice delivery/acknowledgement, which is evidence the notice was shown, not a legal basis; (2) purpose-specific consent where consent is the right legal basis (e.g. optional marketing, media publication); (3) communication channel/category preferences and withdrawal; (4) other legal-basis/contractual records reviewed by the organizations' advisers. Store version, language, timestamp, actor, purpose, scope and withdrawal history. Refusing optional consent never blocks membership or event registration, and no generic consent record is required to create a person.
+- Do not enforce email/phone uniqueness as one-person-one-contact: families may share a contact and one person may have several (D-27).
+- OTP safeguards (D-06): hash OTPs at rest; short expiry, single use; rate-limit by contact and IP; generic responses that do not reveal whether an account exists; rotating refresh tokens with reuse detection; short access-token lifetime; secure `httpOnly` `SameSite` refresh cookie with CSRF protection; no tokens in localStorage; `expo-secure-store` on mobile; the development OTP provider cannot be enabled outside Development.
 - Separate operational follow-up notes from sensitive/health data.
 - Health information is not required for MVP. If a future course requires a participant's self-declared limitation, collect only the minimum necessary, make it optional where possible, restrict access and define deletion/retention.
 - Do not infer health, ideology, income, personality or financial capacity using AI.
@@ -327,7 +357,7 @@ Remote push requires proper credentials and development/production builds. Test 
 - PR contact directory is field-level restricted.
 - Encrypt secrets and provider tokens; rotate them.
 - Use audit log for sensitive reads/updates, role changes, exports, payments and branch context switches.
-- Use rate limits, MFA for privileged roles, secure cookies/token storage and OWASP-aligned controls.
+- Use rate limits, MFA for privileged roles (a Phase 2 go-live gate), secure cookies/token storage and OWASP-aligned controls.
 - Define KVKK/GDPR retention, access, correction, deletion, export and breach response with qualified legal advice before live personal data.
 
 ## 12. SMS and email
@@ -362,7 +392,7 @@ Controls:
 Minimum:
 - structured logs with correlation IDs;
 - health/readiness endpoints;
-- background job monitoring;
+- background job monitoring (from the first durable scheduled job; no job scheduler in Phase 0/Demo-1, D-10);
 - payment webhook failure dashboard;
 - integration token-expiry warnings;
 - audit log;
@@ -377,6 +407,8 @@ Each product has its own:
 - development;
 - staging/demo;
 - production.
+
+Each hosted environment of a product runs on that product's own infrastructure: AF and Budox never share a host, PostgreSQL server, bucket, secret store or backup target (O-1). Schema migrations run with a migration/owner role; the application runs with a runtime role that owns no schemas, cannot create databases and can connect only to its own database; `PUBLIC CONNECT` is revoked.
 
 Suggested product config:
 - `ProductId=ComMP.AF` / `ComMP.Budox`;
@@ -394,14 +426,14 @@ Never compile secrets into the mobile app. Mobile app receives only public API c
 ## 16. Architecture decision records (ADRs)
 
 ### ADR-001 — Separate product deployments
-**Decision:** AF and Budox have separate deployments and databases.  
-**Reason:** independent organizations, legal/data boundaries and branding.  
-**Consequence:** shared code but separate release configuration and operations.
+**Decision:** AF and Budox share only the codebase. Infrastructure, servers, PostgreSQL servers, databases, configuration and credentials are separate per product in every hosted environment (owner decision O-1, 12 Dec 2026).  
+**Reason:** independent organizations, legal/data boundaries (KVKK/GDPR, data region) and branding; host-level blast radius.  
+**Consequence:** shared code but separate infrastructure, release configuration and operations; each product can move region/provider by configuration.
 
 ### ADR-002 — AF/GEA relationship
 **Decision:** GEA is a sub-organization/program within AF deployment.  
 **Reason:** shared identity and organization ecosystem, with scoped roles.  
-**Consequence:** same person may hold AF Member and GEA Volunteer roles.
+**Consequence:** same person may hold an AF Member relationship and a GEA Volunteer relationship, with permissions only from separate role assignments (ADR-011).
 
 ### ADR-003 — Monorepo before submodules
 **Decision:** one ComMP monorepo initially.  
@@ -435,3 +467,13 @@ Never compile secrets into the mobile app. Mobile app receives only public API c
 ### ADR-010 — AI suggestions are human-approved
 **Decision:** no autonomous decisions or inferred sensitive attributes.  
 **Reason:** preserve human accountability and reduce privacy/discrimination risk.
+
+### ADR-011 — Relationship is separate from permission
+**Decision:** relationships (Guest, Attendant, Member, Volunteer) and permission roles (Instructor, Editor, EventManager, Finance, BranchAdmin, OrgAdmin, Sysadmin, Owner) are separate records; there is no Student type (`DISCUSSION.md` D-22, owner decision O-2).  
+**Reason:** being a member or volunteer must not grant system permissions; supports AF Member + GEA Volunteer and instructors who are not members.  
+**Consequence:** `OrganizationMembership` and `ScopedRoleAssignment` are distinct; course participation is `CourseEnrollment`.
+
+### ADR-012 — No job scheduler until a real scheduled job exists
+**Decision:** Hangfire (or another scheduler) is introduced with the first durable scheduled/recurring job, currently Demo-2 reminders (`DISCUSSION.md` D-10, revised).  
+**Reason:** avoid scheduler storage, dashboard and operational cost before there is a use case.  
+**Consequence:** an outbox is used only where a side effect must reliably leave the transaction boundary.

@@ -1,6 +1,6 @@
 # ComMP Product Requirements Document (PRD)
 
-**Version:** 0.9 — baseline for implementation  
+**Version:** 0.10 — baseline for implementation, updated with the owner's Demo-1 decisions (`DISCUSSION.md`, 12 Dec 2026)  
 **Date:** 12 December 2026  
 **Product:** ComMP  
 **Initial applications:** ComMP-AF, ComMP-Budox
@@ -27,7 +27,7 @@ This creates five recurring problems:
 
 ### Primary outcomes
 
-- A new participant can be captured, followed up and converted into a member/student without losing context.
+- A new participant can be captured, followed up and converted into a member or course participant without losing context.
 - A member can see relevant events, courses, dues and payment status.
 - An authorized staff member can create an event and manage its audience and attendance.
 - Finance staff can reconcile manual and online payments, with dues and sales mapped to the correct financial destination.
@@ -58,11 +58,13 @@ Do not define success as “all conversations move into the app.” WhatsApp and
 
 ### Personas
 
+Personas describe people, not stored roles. In the product they map to two separate axes (§5): a **relationship** (Guest, Attendant, Member, Volunteer) and zero or more **permission roles** (Instructor, Editor, EventManager, Finance, BranchAdmin, OrgAdmin, Sysadmin, Owner). PR/leadership is a later P1 permission set.
+
 | Persona | Primary needs |
 |---|---|
 | Guest / public visitor | Discover content and public events; subscribe to bulletin; request attendance; make eligible purchases |
 | Attendant | Manage registrations, pay fees, receive event updates |
-| Member / student | View membership/course status, dues, events, progress and personal preferences |
+| Member | View membership/course status, dues, events, progress and personal preferences |
 | Volunteer | See assigned tasks, events, shifts and responsibilities |
 | Mentor / instructor | Quickly record follow-up signals; manage own learners/courses; take attendance |
 | Editor | Create, approve and distribute content with minimal repeated work |
@@ -76,14 +78,25 @@ Do not define success as “all conversations move into the app.” WhatsApp and
 
 ## 5. Identity, roles and scope
 
-Roles are not a single hierarchy. A person may be Member in the association and Volunteer in GEA, or Member in one branch and Instructor in another.
+Relationship and permission are two separate axes (`DISCUSSION.md` D-22, accepted by the owner):
+
+| Axis | Values | Grants permissions? |
+|---|---|---|
+| Relationship / participation, per organization or sub-organization, with a lifecycle state (active, paused, ended) | Guest, Attendant, Member, Volunteer | No |
+| Permission role, scoped to organization / branch / sub-organization / course / event, with a validity period | Instructor, Editor, EventManager, Finance, BranchAdmin, OrgAdmin, Sysadmin, Owner | Yes |
+
+- A person may be Member in the association and Volunteer in GEA, and also hold an Instructor role for one course. None of these is a hierarchy.
+- A relationship never grants permissions. An AF Member + GEA Volunteer cannot edit content unless they also hold an Editor assignment.
+- "Student" is not a relationship type or a role. Taking a course is a `CourseEnrollment`, separate from organization membership.
+- Guest is a public visitor or a known person with no active relationship; it needs no account.
+- Owner is distinct from OrgAdmin. Sysadmin has no automatic access to private people or finance records.
 
 Authorization is based on:
 - user identity;
-- organization membership;
-- role assignment;
-- scope (organization, branch, sub-organization, course, event);
-- explicit permissions.
+- the complete set of scoped permission-role assignments and their permissions;
+- scope (organization, branch, sub-organization, course, event).
+
+The active branch is a UI context, not proof of authorization.
 
 A person has exactly one **default branch** for normal app context. They may have access to additional branches. Authorized managers can switch operational context across branches without changing the person's default branch. Context switching must be visible and auditable.
 
@@ -110,8 +123,8 @@ Priority definitions:
 | AUTH-01 | Sign in with email and/or phone using organization-approved verification flow | P0 |
 | AUTH-02 | Email/SMS OTP provider is configurable and uses the organization's existing provider | P0 |
 | AUTH-03 | Guest/public browsing can be available without an account where configured | P0 |
-| AUTH-04 | One user can hold multiple scoped role assignments | P0 |
-| AUTH-05 | User profile supports contact details, preferred language, default branch and consent records | P0 |
+| AUTH-04 | One person can hold several relationships and several scoped permission-role assignments; relationships grant no permissions | P0 |
+| AUTH-05 | Profile supports contact details and preferred language; the default branch belongs to the organization membership. Privacy-notice acknowledgement, purpose-specific consent and communication preferences are separate records (D-24) | P0 |
 | AUTH-06 | Family relationship filter/grouping is supported with explicit relationship type and privacy controls | P1 |
 | AUTH-07 | User can export/request correction/deletion of applicable personal data | P1 |
 
@@ -119,7 +132,7 @@ Priority definitions:
 
 | ID | Requirement | Priority |
 |---|---|---|
-| PEOPLE-01 | Staff can create a lead/attendant/member/student record with minimal required fields | P0 |
+| PEOPLE-01 | Staff can create a person (lead, or with an Attendant/Member/Volunteer relationship) with minimal required fields: a name; one contact method only when the person gets an account | P0 |
 | PEOPLE-02 | Record source, first contact, responsible staff member and next follow-up date can be tracked | P0 |
 | PEOPLE-03 | Mentor/instructor can enter a follow-up in a few taps using configurable choices | P0 |
 | PEOPLE-04 | Choices generate a concise suggested note; staff reviews/confirms before saving | P0 |
@@ -133,7 +146,8 @@ Suggested quick follow-up controls:
 - Participation tendency: Interested / Considering / Committed / Temporarily unavailable.
 - Development journey: Introductory / Active / Advanced / Mentor-ready (organization-configurable).
 - Follow-up action: Call / Message / Invite to event / Course information / No action.
-- Payment status: Current / Due soon / Overdue / Exempt / Not applicable (not a wealth estimate).
+
+Payment status is **not** a selectable follow-up control (D-07). The profile card shows it read-only, derived from Finance obligations and allocations, per financial purpose and currency. A member sees their own; staff see it only with explicit permission; mentors do not see it by default. It never influences engagement or development signals.
 
 AI-generated note example:
 “Participant attended the introductory seminar and expressed interest in the next philosophy workshop. Follow-up invitation recommended within seven days.”
@@ -187,7 +201,7 @@ Important distinction:
 
 | ID | Requirement | Priority |
 |---|---|---|
-| CONTENT-01 | One canonical content item with text, images/video, tags, language, owner and publication status | P0 |
+| CONTENT-01 | One canonical content item with text, images/video, tags, language, owner, publishing unit (AF or GEA, D-17) and publication status | P0 |
 | CONTENT-02 | Content can be published to in-app feed and public website/CMS | P0 |
 | CONTENT-03 | Channel-specific variants can be stored (caption, aspect ratio, hashtags, CTA) | P0 |
 | CONTENT-04 | Editor can prepare a channel-ready package for manual publishing | P0 |
@@ -196,6 +210,8 @@ Important distinction:
 | CONTENT-07 | AI assists with copy, summaries, translations, image concepts and content templates; human approval required | P1 |
 | CONTENT-08 | Daily editorial template supports quote + author portrait/image + source/attribution + date/context | P1 |
 | CONTENT-09 | PR directory provides top-level authorized users with basic contact and expertise data | P1 |
+| CONTENT-10 | Branding (name, logo, colors) resolves from the publishing unit; separate GEA channel connections follow in Phase 3 | P0 (branding), P1 (channels) |
+| CONTENT-11 | Media/content provenance: creator/source, licence or permission basis, allowed channels, review/expiry date, evidence reference; EXIF location removed from public derivatives (D-26) | P0 |
 
 Content types:
 - Announcement;
@@ -218,15 +234,17 @@ Never use unlicensed images or fabricated quote attributions.
 
 ### 6.7 Notifications
 
+Notifications are not part of Demo-1 (D-14, D-23). They are built in Demo-2 / Roadmap Milestone 6. Demo-1 keeps only minimum contact records.
+
 | ID | Requirement | Priority |
 |---|---|---|
-| NOTIF-01 | Notification categories configurable by organization | P0 |
-| NOTIF-02 | User can opt in/out by category, channel and quiet hours | P0 |
-| NOTIF-03 | Event reminders support configurable schedules | P0 |
-| NOTIF-04 | Payment reminders and membership notices are configurable | P0 |
+| NOTIF-01 | Notification categories configurable by organization | P1 (Demo-2) |
+| NOTIF-02 | User can opt in/out by category, channel and quiet hours | P1 (Demo-2) |
+| NOTIF-03 | Event reminders support configurable schedules | P1 (Demo-2) |
+| NOTIF-04 | Payment reminders and membership notices are configurable | P1 (Demo-2) |
 | NOTIF-05 | Daily content and wellness messages are opt-in and frequency-limited | P1 |
-| NOTIF-06 | Email/SMS remain with organization's existing providers | P0 |
-| NOTIF-07 | Push provider is abstracted; Expo Push Service is initial implementation | P0 |
+| NOTIF-06 | Email/SMS remain with organization's existing providers (adapter seams only before Phase 2) | P1 |
+| NOTIF-07 | Push provider is abstracted; Expo Push Service is initial implementation | P1 (Demo-2) |
 
 Suggested categories:
 - Critical organization notices;
@@ -249,7 +267,7 @@ P1: a restricted directory for leadership-level roles showing approved contact c
 
 ## 7. Non-functional requirements
 
-- Tenant isolation is achieved by separate application deployments and databases for AF and Budox.
+- Tenant isolation is achieved by separate infrastructure for AF and Budox: only the codebase is shared; hosts, PostgreSQL servers, databases, configuration and credentials are separate per product.
 - Within each deployment, branch and sub-organization access is enforced server-side.
 - All sensitive operations are audited.
 - Secrets and OAuth tokens are encrypted at rest and never stored in source control.
@@ -291,19 +309,19 @@ P1: a restricted directory for leadership-level roles showing approved contact c
 
 ### Journey B — GEA volunteer
 1. Existing AF user is invited to GEA sub-organization.
-2. Same person record receives GEA Volunteer role at GEA scope.
+2. Same person record receives a GEA Volunteer relationship at GEA scope (no permissions unless a role is also assigned).
 3. GEA responsibilities and events appear according to role.
-4. AF membership role remains unchanged.
+4. AF membership relationship remains unchanged.
 5. A person may be active in AF but only a volunteer in GEA, or vice versa.
 
-### Journey C — Budox student
+### Journey C — Budox course participant
 1. Guest requests trial training.
 2. Staff records follow-up state.
-3. Student enrols in a course.
+3. The person (now an Attendant or Member) enrols in a course (`CourseEnrollment`).
 4. Course fee/dues plan is assigned.
-5. Student pays online or in person.
+5. The participant pays online or in person.
 6. Instructor tracks attendance and level.
-7. Eligible student receives camp invitation.
+7. Eligible participant receives camp invitation.
 
 ### Journey D — Dues payment
 1. Finance creates a dues obligation.
@@ -337,15 +355,16 @@ P1: a restricted directory for leadership-level roles showing approved contact c
 
 ## 11. Acceptance criteria for demo
 
-A demo is acceptable when:
-- AF and Budox run as separate branded applications/environments.
-- Each environment has its own database and synthetic dataset.
+Demo-1 (critical features, web + Android development build, `DISCUSSION.md` D-14) is acceptable when:
+- AF and Budox run as separate branded applications on separate infrastructure (only the codebase is shared).
+- Each environment has its own PostgreSQL instance, database and synthetic dataset.
 - A user can be assigned a default branch and additional authorized branch scopes.
-- AF demo shows Aktiffelsefe + GEA role distinction with one shared person record.
-- Budox demo shows a student, course, dues and attendance lifecycle.
+- AF demo shows one shared person record with an AF Member relationship + GEA Volunteer relationship, and shows that this person cannot edit content without an Editor role.
+- Budox demo shows a course, a course enrolment and course fee/dues.
 - A finance user can create a dues obligation and record a manual payment.
-- A test online payment can be completed in provider sandbox and confirmed by webhook.
-- A content editor can create one post, preview app/website output and produce channel-specific manual publishing assets.
-- Guest, Attendant, Member, Volunteer/Instructor, Editor, Finance, Branch Admin and Organization Admin views are demonstrable.
-- Notification preferences can be configured by category and event reminder.
+- A test online payment completes through the DEMO ONLY payment simulator and is confirmed by a signed, idempotent webhook (D-09); a real provider sandbox follows when credentials exist.
+- A content editor can create one post, preview app/website output and produce a manual publishing package.
+- Guest, Attendant and Member relationships and the Instructor, Editor, Finance, BranchAdmin and OrgAdmin permission roles are demonstrable; web is the primary admin surface and Android proves member journeys.
 - No real personal/sensitive data is used.
+
+Demo-2 adds: notification preferences and event reminders with push on a physical device, attendance, role-aware polish for all personas.
