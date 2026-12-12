@@ -3,6 +3,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using ComMP.Application.Platform;
+using ComMP.Domain.Courses;
+using ComMP.Domain.Events;
 using ComMP.Domain.IdentityAccess;
 using ComMP.Domain.Organization;
 using ComMP.Domain.People;
@@ -133,6 +135,47 @@ public sealed partial class DemoSeeder(CommpDbContext db, IOptions<ProductOption
                 var person = db.People.Local.FirstOrDefault(x => x.Id == personId)
                     ?? await db.People.SingleAsync(x => x.Id == personId, ct).ConfigureAwait(false);
                 person.ApplyFollowUp(followUp);
+            }
+        }
+
+        foreach (var c in seed.Courses)
+        {
+            var courseId = Id(key, "course", c.Key);
+            await AddIfMissing(db.Courses, courseId, () => new Course(courseId, orgId, branches[c.Branch],
+                c.SubOrganization is null ? null : subs[c.SubOrganization], c.Title, c.Description, c.Schedule, today.AddDays(c.StartsInDays), null,
+                c.Capacity, c.Instructor is null ? null : Id(key, "person", c.Instructor), now), ct).ConfigureAwait(false);
+            foreach (var personKey in c.Enrolments)
+            {
+                var enrolmentId = Id(key, "enrolment", $"{c.Key}:{personKey}");
+                await AddIfMissing(db.CourseEnrolments, enrolmentId, () => new CourseEnrolment(enrolmentId, courseId, Id(key, "person", personKey),
+                    now.AddDays(-14), c.Instructor is null ? Id(key, "person", personKey) : Id(key, "person", c.Instructor)), ct).ConfigureAwait(false);
+            }
+        }
+
+        foreach (var e in seed.Events)
+        {
+            var eventId = Id(key, "event", e.Key);
+            if (db.Events.Local.Any(x => x.Id == eventId) || await db.Events.AnyAsync(x => x.Id == eventId, ct).ConfigureAwait(false))
+            {
+                continue;
+            }
+
+            var startsAt = new DateTimeOffset(today.AddDays(e.StartsInDays).ToDateTime(new TimeOnly(e.Hour, 0)), TimeSpan.Zero);
+            var ev = new CommunityEvent(eventId, orgId, e.Branch is null ? null : branches[e.Branch], e.SubOrganization is null ? null : subs[e.SubOrganization],
+                e.Course is null ? null : Id(key, "course", e.Course), e.Type, e.Title, e.Description, e.Location, startsAt, startsAt.AddHours(e.DurationHours),
+                Enum.Parse<EventVisibility>(e.Visibility), Enum.Parse<RegistrationMode>(e.RegistrationMode), e.Capacity, Id(key, "person", e.CreatedBy), now);
+            ev.Publish();
+            db.Events.Add(ev);
+            foreach (var r in e.Registrations)
+            {
+                var status = Enum.Parse<RegistrationStatus>(r.Status);
+                if (status == RegistrationStatus.Confirmed && !ev.TryTakeSeat())
+                {
+                    status = RegistrationStatus.Waitlisted;
+                }
+
+                db.EventRegistrations.Add(new EventRegistration(Id(key, "registration", $"{e.Key}:{r.Person}"), eventId, Id(key, "person", r.Person),
+                    status, now, status == RegistrationStatus.Invited ? Id(key, "person", e.CreatedBy) : null));
             }
         }
 

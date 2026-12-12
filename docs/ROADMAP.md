@@ -51,15 +51,15 @@ Mapping to the agreed demos (`DISCUSSION.md` D-14, D-23): **Demo-1** = Milestone
 
 ## Milestone 3 — Events and courses
 
-- [ ] Event types and visibility.
-- [ ] Registration modes and eligibility.
-- [ ] Request/approval flow.
-- [ ] Capacity and waitlist.
-- [ ] Member event list/detail.
-- [ ] Course and instructor assignment.
-- [ ] Course enrolment (separate from organization membership).
+- [x] Event types and visibility.
+- [x] Registration modes and eligibility. *(Course-level eligibility, EVT-03/COURSE-05, is P1.)*
+- [x] Request/approval flow.
+- [x] Capacity and waitlist.
+- [x] Member event list/detail.
+- [x] Course and instructor assignment.
+- [x] Course enrolment (separate from organization membership).
 - [ ] Basic manual attendance *(Demo-2)*.
-- [ ] Event and course seed scenarios.
+- [x] Event and course seed scenarios.
 
 **Gate:** AF seminar request → approval, referral dinner invite and Budox course enrolment can be demonstrated (Fight Night ticketing is Demo-2).
 
