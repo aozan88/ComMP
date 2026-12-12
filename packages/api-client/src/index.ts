@@ -15,6 +15,14 @@ export type OrganizationStructure = Schemas['OrganizationStructureDto'];
 export type PersonSummary = Schemas['PersonSummaryDto'];
 export type PersonAccess = Schemas['PersonAccessDto'];
 export type AuditEvent = Schemas['AuditEventDto'];
+export type PersonListItem = Schemas['PersonListItemDto'];
+export type PersonCard = Schemas['PersonCardDto'];
+export type FollowUp = Schemas['FollowUpDto'];
+export type FollowUpOptions = Schemas['FollowUpOptionsDto'];
+export type FollowUpChoice = Schemas['FollowUpChoiceDto'];
+export type Privacy = Schemas['PrivacyDto'];
+export type CreatePersonRequest = Schemas['CreatePersonRequest'];
+export type RecordFollowUpRequest = Schemas['RecordFollowUpRequest'];
 
 /** Permission roles (O-2). Relationships (Attendant, Member, Volunteer) are not roles. */
 export const permissionRoles = [

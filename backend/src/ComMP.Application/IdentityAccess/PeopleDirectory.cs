@@ -3,6 +3,9 @@ using ComMP.Application.Organization;
 using ComMP.Domain.IdentityAccess;
 using Microsoft.EntityFrameworkCore;
 
+// EF translates string.ToLower() to SQL lower(); culture overloads are not translatable.
+#pragma warning disable CA1304, CA1311
+
 namespace ComMP.Application.IdentityAccess;
 
 public sealed record PersonSummaryDto(Guid Id, string DisplayName, bool HasAccount, IReadOnlyList<string> Relationships, IReadOnlyList<string> Roles);
@@ -31,7 +34,7 @@ public sealed class PeopleDirectory(IAppDbContext db, AccessService access, Orga
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = $"%{search.Trim().ToLowerInvariant()}%";
-            people = people.Where(p => EF.Functions.Like((p.GivenName + " " + p.FamilyName).ToLowerInvariant(), term));
+            people = people.Where(p => EF.Functions.Like((p.GivenName + " " + p.FamilyName).ToLower(), term));
         }
 
         var rows = await people.OrderBy(p => p.GivenName).ThenBy(p => p.FamilyName).Take(200)

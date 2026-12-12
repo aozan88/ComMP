@@ -17,6 +17,9 @@ public interface IAppDbContext
     DbSet<SubOrganization> SubOrganizations { get; }
     DbSet<Person> People { get; }
     DbSet<ContactPoint> ContactPoints { get; }
+    DbSet<FollowUp> FollowUps { get; }
+    DbSet<PrivacyNoticeAcknowledgement> PrivacyNoticeAcknowledgements { get; }
+    DbSet<ConsentRecord> ConsentRecords { get; }
     DbSet<UserAccount> UserAccounts { get; }
     DbSet<OrganizationMembership> Memberships { get; }
     DbSet<ScopedRoleAssignment> RoleAssignments { get; }

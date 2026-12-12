@@ -66,6 +66,17 @@ public sealed partial class DemoSeeder(CommpDbContext db, IOptions<ProductOption
                     person.AddContact(ContactKind.Phone, p.Phone, isPrimary: p.Email is null);
                 }
 
+                if (p.RegisteredBranch is not null)
+                {
+                    person.RegisterAt(branches[p.RegisteredBranch]);
+                }
+
+                if (p.Source is not null || p.Responsible is not null)
+                {
+                    person.UpdateTracking(p.Source, DateOnly.FromDateTime(now.UtcDateTime).AddDays(-60),
+                        p.Responsible is null ? null : Id(key, "person", p.Responsible), null);
+                }
+
                 return person;
             }, ct).ConfigureAwait(false);
 
@@ -97,6 +108,31 @@ public sealed partial class DemoSeeder(CommpDbContext db, IOptions<ProductOption
                 var id = Id(key, "role", $"{p.Key}:{r.Role}:{r.Scope}:{r.ScopeKey}");
                 await AddIfMissing(db.RoleAssignments, id, () => new ScopedRoleAssignment(
                     id, personId, Enum.Parse<PermissionRole>(r.Role), orgId, scope, scopeId, now.AddDays(-1), null, null), ct).ConfigureAwait(false);
+            }
+        }
+
+        // Follow-ups after all people exist (authors and responsible staff are people too).
+        var today = DateOnly.FromDateTime(now.UtcDateTime);
+        foreach (var p in seed.People)
+        {
+            var personId = Id(key, "person", p.Key);
+            for (var i = 0; i < p.FollowUps.Count; i++)
+            {
+                var f = p.FollowUps[i];
+                var id = Id(key, "followup", $"{p.Key}:{i}");
+                if (db.FollowUps.Local.Any(e => e.Id == id) || await db.FollowUps.AnyAsync(e => e.Id == id, ct).ConfigureAwait(false))
+                {
+                    continue;
+                }
+
+                var contacted = today.AddDays(-f.DaysAgo);
+                var followUp = new FollowUp(id, personId, Id(key, "person", f.Author), branches.Values.FirstOrDefault(),
+                    now.AddDays(-f.DaysAgo), contacted, f.Engagement, f.ParticipationTendency, f.DevelopmentStage, f.Action,
+                    f.Observations, f.NextInDays is { } n ? contacted.AddDays(n) : null, f.Summary, f.PrivateNote);
+                db.FollowUps.Add(followUp);
+                var person = db.People.Local.FirstOrDefault(x => x.Id == personId)
+                    ?? await db.People.SingleAsync(x => x.Id == personId, ct).ConfigureAwait(false);
+                person.ApplyFollowUp(followUp);
             }
         }
 

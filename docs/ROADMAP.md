@@ -37,15 +37,15 @@ Mapping to the agreed demos (`DISCUSSION.md` D-14, D-23): **Demo-1** = Milestone
 
 ## Milestone 2 — People and profile card
 
-- [ ] Person list/search/filter.
-- [ ] Person profile card.
-- [ ] Minimum contact records; privacy-notice acknowledgement and purpose-specific consent as separate records (D-24). Preference UI is Milestone 6.
-- [ ] Read-only payment status derived from Finance, permission-gated (D-07).
-- [ ] Follow-up selection model.
-- [ ] Deterministic note composer.
-- [ ] AI provider interface (no provider required initially).
-- [ ] Note confirmation/edit/save.
-- [ ] Private-note permissions and audit.
+- [x] Person list/search/filter.
+- [x] Person profile card.
+- [x] Minimum contact records; privacy-notice acknowledgement and purpose-specific consent as separate records (D-24). Preference UI is Milestone 6.
+- [ ] Read-only payment status derived from Finance, permission-gated (D-07). *(Card slot and permission gate in place; data arrives with Milestone 4.)*
+- [x] Follow-up selection model.
+- [x] Deterministic note composer.
+- [x] AI provider interface (no provider required initially).
+- [x] Note confirmation/edit/save.
+- [x] Private-note permissions and audit.
 
 **Gate:** instructor/mentor can record a follow-up in under 30 seconds in usability test.
 

@@ -17,6 +17,9 @@ public sealed class CommpDbContext(DbContextOptions<CommpDbContext> options) : D
     public DbSet<Branch> Branches => Set<Branch>();
     public DbSet<SubOrganization> SubOrganizations => Set<SubOrganization>();
     public DbSet<Person> People => Set<Person>();
+    public DbSet<FollowUp> FollowUps => Set<FollowUp>();
+    public DbSet<PrivacyNoticeAcknowledgement> PrivacyNoticeAcknowledgements => Set<PrivacyNoticeAcknowledgement>();
+    public DbSet<ConsentRecord> ConsentRecords => Set<ConsentRecord>();
     public DbSet<ContactPoint> ContactPoints => Set<ContactPoint>();
     public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
     public DbSet<OrganizationMembership> Memberships => Set<OrganizationMembership>();

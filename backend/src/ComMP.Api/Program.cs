@@ -96,6 +96,7 @@ try
     app.MapSystemEndpoints();
     app.MapAuthEndpoints(app.Environment.IsDevelopment());
     app.MapAccessEndpoints();
+    app.MapPeopleEndpoints();
 
     await app.RunAsync().ConfigureAwait(false);
     return 0;

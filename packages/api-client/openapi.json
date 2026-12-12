@@ -498,6 +498,738 @@
           }
         }
       }
+    },
+    "/api/people": {
+      "get": {
+        "tags": [
+          "People"
+        ],
+        "summary": "People visible in the caller\u0027s People.Read scopes; search by name or contact, filter by engagement or due follow-up.",
+        "operationId": "ListPeople",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "engagement",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dueOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PersonListItemDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "People"
+        ],
+        "summary": "Register a person at a branch (default: the active branch). Needs People.Update there. Audited.",
+        "operationId": "CreatePerson",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePersonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonCardDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/people/follow-up-options": {
+      "get": {
+        "tags": [
+          "People"
+        ],
+        "summary": "The organization\u0027s configured follow-up choices with labels in the requested language.",
+        "operationId": "GetFollowUpOptions",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowUpOptionsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/people/{personId}": {
+      "get": {
+        "tags": [
+          "People"
+        ],
+        "summary": "Profile card: contacts, relationships, tracking fields, privacy records and the caller\u0027s capabilities.",
+        "operationId": "GetPersonCard",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonCardDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/people/{personId}/tracking": {
+      "put": {
+        "tags": [
+          "People"
+        ],
+        "summary": "Update source, first contact, responsible staff and next follow-up. Audited.",
+        "operationId": "UpdatePersonTracking",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTrackingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonCardDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/people/{personId}/follow-ups": {
+      "get": {
+        "tags": [
+          "People"
+        ],
+        "summary": "Follow-up history. Private notes are never included; see the private-note call.",
+        "operationId": "ListFollowUps",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FollowUpDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "People"
+        ],
+        "summary": "Save a follow-up with the confirmed or edited note. Audited.",
+        "operationId": "RecordFollowUp",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordFollowUpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowUpDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/people/{personId}/follow-ups/preview": {
+      "post": {
+        "tags": [
+          "People"
+        ],
+        "summary": "Suggest a note built only from the selected facts. Nothing is saved.",
+        "operationId": "PreviewFollowUpNote",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowUpSelectionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotePreviewDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/people/{personId}/follow-ups/{followUpId}/private-note": {
+      "get": {
+        "tags": [
+          "People"
+        ],
+        "summary": "Read a restricted note. Needs People.RestrictedNotes.Read. Every read is audited.",
+        "operationId": "GetPrivateNote",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "followUpId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivateNoteDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/people/{personId}/privacy-acknowledgements": {
+      "post": {
+        "tags": [
+          "People"
+        ],
+        "summary": "Record that the current privacy notice was presented (D-24). Not consent.",
+        "operationId": "AcknowledgePrivacyNotice",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/people/{personId}/consents": {
+      "post": {
+        "tags": [
+          "People"
+        ],
+        "summary": "Record optional, purpose-specific consent (D-24). Audited.",
+        "operationId": "RecordConsent",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/people/{personId}/consents/{consentId}": {
+      "delete": {
+        "tags": [
+          "People"
+        ],
+        "summary": "Withdraw a consent; it stays in the history. Audited.",
+        "operationId": "WithdrawConsent",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "consentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -609,6 +1341,333 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "ConsentDto": {
+        "required": [
+          "id",
+          "purpose",
+          "version",
+          "givenAtUtc",
+          "withdrawnAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "givenAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "withdrawnAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ContactDto": {
+        "required": [
+          "kind",
+          "value",
+          "isPrimary"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreatePersonRequest": {
+        "required": [
+          "givenName",
+          "familyName",
+          "preferredLanguage",
+          "email",
+          "phone",
+          "branchId",
+          "source",
+          "firstContactOn",
+          "privacyNoticeAcknowledged"
+        ],
+        "type": "object",
+        "properties": {
+          "givenName": {
+            "type": "string"
+          },
+          "familyName": {
+            "type": "string"
+          },
+          "preferredLanguage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "branchId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "source": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "firstContactOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "privacyNoticeAcknowledged": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FollowUpChoiceDto": {
+        "required": [
+          "key",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "FollowUpDto": {
+        "required": [
+          "id",
+          "recordedAtUtc",
+          "contactedOn",
+          "authorPersonId",
+          "authorName",
+          "engagement",
+          "participationTendency",
+          "developmentStage",
+          "action",
+          "observations",
+          "nextFollowUpOn",
+          "summary",
+          "hasPrivateNote"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recordedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "contactedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "authorPersonId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "engagement": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "participationTendency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "developmentStage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "action": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nextFollowUpOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "hasPrivateNote": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FollowUpOptionsDto": {
+        "required": [
+          "language",
+          "engagement",
+          "participationTendency",
+          "developmentStage",
+          "action",
+          "observations",
+          "consentPurposes",
+          "privacyNoticeVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string"
+          },
+          "engagement": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowUpChoiceDto"
+            }
+          },
+          "participationTendency": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowUpChoiceDto"
+            }
+          },
+          "developmentStage": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowUpChoiceDto"
+            }
+          },
+          "action": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowUpChoiceDto"
+            }
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowUpChoiceDto"
+            }
+          },
+          "consentPurposes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowUpChoiceDto"
+            }
+          },
+          "privacyNoticeVersion": {
+            "type": "string"
+          }
+        }
+      },
+      "FollowUpSelectionsRequest": {
+        "required": [
+          "contactedOn",
+          "engagement",
+          "participationTendency",
+          "developmentStage",
+          "action",
+          "observations",
+          "nextFollowUpOn"
+        ],
+        "type": "object",
+        "properties": {
+          "contactedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "engagement": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "participationTendency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "developmentStage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "action": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "observations": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "nextFollowUpOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           }
         }
       },
@@ -735,6 +1794,25 @@
           }
         }
       },
+      "NotePreviewDto": {
+        "required": [
+          "summary",
+          "language",
+          "source"
+        ],
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      },
       "OrganizationStructureDto": {
         "required": [
           "id",
@@ -803,6 +1881,34 @@
           }
         }
       },
+      "PaymentSummaryDto": {
+        "required": [
+          "available",
+          "openObligations",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "openObligations": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "PersonAccessDto": {
         "required": [
           "personId",
@@ -844,6 +1950,225 @@
           }
         }
       },
+      "PersonCapabilitiesDto": {
+        "required": [
+          "canUpdate",
+          "canWriteFollowUp",
+          "canReadRestrictedNotes",
+          "canReadPaymentSummary"
+        ],
+        "type": "object",
+        "properties": {
+          "canUpdate": {
+            "type": "boolean"
+          },
+          "canWriteFollowUp": {
+            "type": "boolean"
+          },
+          "canReadRestrictedNotes": {
+            "type": "boolean"
+          },
+          "canReadPaymentSummary": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PersonCardDto": {
+        "required": [
+          "id",
+          "givenName",
+          "familyName",
+          "displayName",
+          "preferredLanguage",
+          "contacts",
+          "relationships",
+          "registeredBranchId",
+          "registeredBranchName",
+          "source",
+          "firstContactOn",
+          "responsiblePersonId",
+          "responsibleName",
+          "nextFollowUpOn",
+          "engagement",
+          "participationTendency",
+          "developmentStage",
+          "lastFollowUpAtUtc",
+          "privacy",
+          "capabilities",
+          "paymentSummary"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "givenName": {
+            "type": "string"
+          },
+          "familyName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "preferredLanguage": {
+            "type": "string"
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactDto"
+            }
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelationshipDto"
+            }
+          },
+          "registeredBranchId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "registeredBranchName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "source": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "firstContactOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "responsiblePersonId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "responsibleName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nextFollowUpOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "engagement": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "participationTendency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "developmentStage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastFollowUpAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "privacy": {
+            "$ref": "#/components/schemas/PrivacyDto"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/PersonCapabilitiesDto"
+          },
+          "paymentSummary": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentSummaryDto"
+              }
+            ]
+          }
+        }
+      },
+      "PersonListItemDto": {
+        "required": [
+          "id",
+          "displayName",
+          "relationships",
+          "engagement",
+          "nextFollowUpOn",
+          "lastFollowUpAtUtc",
+          "responsibleName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "engagement": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nextFollowUpOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "lastFollowUpAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "responsibleName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "PersonSummaryDto": {
         "required": [
           "id",
@@ -878,6 +2203,58 @@
           }
         }
       },
+      "PrivacyDto": {
+        "required": [
+          "currentNoticeVersion",
+          "acknowledgedAtUtc",
+          "acknowledgedVersion",
+          "consents"
+        ],
+        "type": "object",
+        "properties": {
+          "currentNoticeVersion": {
+            "type": "string"
+          },
+          "acknowledgedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "acknowledgedVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "consents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentDto"
+            }
+          }
+        }
+      },
+      "PrivateNoteDto": {
+        "required": [
+          "followUpId",
+          "privateNote"
+        ],
+        "type": "object",
+        "properties": {
+          "followUpId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "privateNote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -909,6 +2286,86 @@
             ]
           },
           "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RecordConsentRequest": {
+        "required": [
+          "purpose"
+        ],
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string"
+          }
+        }
+      },
+      "RecordFollowUpRequest": {
+        "required": [
+          "contactedOn",
+          "engagement",
+          "participationTendency",
+          "developmentStage",
+          "action",
+          "observations",
+          "nextFollowUpOn",
+          "summary",
+          "privateNote"
+        ],
+        "type": "object",
+        "properties": {
+          "contactedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "engagement": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "participationTendency": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "developmentStage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "action": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "observations": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "nextFollowUpOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "privateNote": {
             "type": [
               "null",
               "string"
@@ -1136,6 +2593,44 @@
           }
         },
         "description": "Tokens after sign-in. For mobile the refresh token is in the body (keep it in expo-secure-store).\nFor web it is null here and set as an httpOnly cookie instead."
+      },
+      "UpdateTrackingRequest": {
+        "required": [
+          "source",
+          "firstContactOn",
+          "responsiblePersonId",
+          "nextFollowUpOn"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "firstContactOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "responsiblePersonId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "nextFollowUpOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -1162,6 +2657,9 @@
     },
     {
       "name": "Access administration"
+    },
+    {
+      "name": "People"
     }
   ]
 }
