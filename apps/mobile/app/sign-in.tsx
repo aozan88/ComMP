@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { AuthError } from '../src/auth/authApi';
 import { useAuth } from '../src/auth/AuthProvider';
-import { t } from '../src/product';
+import { demoTools, t } from '../src/product';
 import { Button, Card, ErrorText, Field, Muted, Screen } from '../src/ui';
 
 type Step = { kind: 'contact' } | { kind: 'code'; contact: string };
@@ -88,7 +88,7 @@ export default function SignIn() {
                 })
               }
             />
-            {__DEV__ && (
+            {demoTools && (
               <Button
                 label={t('auth.devFill')}
                 variant="secondary"
@@ -107,7 +107,7 @@ export default function SignIn() {
           </>
         )}
         {error && <ErrorText>{error}</ErrorText>}
-        {__DEV__ && <Muted>{t('auth.devHint')}</Muted>}
+        {demoTools && <Muted>{t('auth.devHint')}</Muted>}
       </Card>
     </Screen>
   );
