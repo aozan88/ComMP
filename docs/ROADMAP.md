@@ -8,16 +8,16 @@ Mapping to the agreed demos (`DISCUSSION.md` D-14, D-23): **Demo-1** = Milestone
 
 **Outcome:** clean repo builds locally.
 
-- [ ] Confirm repository layout and branch strategy.
-- [ ] Add `.editorconfig`, `.gitignore`, formatting/linting and solution files.
-- [ ] Add .NET 10 solution and API host.
-- [ ] Add React admin shell and Expo mobile shell.
-- [ ] Add PostgreSQL via local Docker Compose: one instance per product, separate runtime and migration roles (O-1).
-- [ ] Add environment variable templates (`.env.example`, no secrets).
-- [ ] Add health endpoint and structured logging.
-- [ ] Add CI build/test workflow.
-- [ ] Add architecture decision record template.
-- [ ] Document local run commands.
+- [x] Confirm repository layout and branch strategy.
+- [x] Add `.editorconfig`, `.gitignore`, formatting/linting and solution files.
+- [x] Add .NET 10 solution and API host.
+- [x] Add React admin shell and Expo mobile shell.
+- [x] Add PostgreSQL via local Docker Compose: one instance per product, separate runtime and migration roles (O-1).
+- [x] Add environment variable templates (`.env.example`, no secrets).
+- [x] Add health endpoint and structured logging.
+- [x] Add CI build/test workflow.
+- [x] Add architecture decision record template (`docs/adr/0000-template.md`).
+- [x] Document local run commands.
 
 **Gate:** clean clone → start dependencies → run migrations → API health check → web/mobile shells load.
 

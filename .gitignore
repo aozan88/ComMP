@@ -1,2 +1,29 @@
 # Local duplicate of docs/*.md
 docs/*.zip
+
+# Secrets and local environment
+.env
+.env.local
+*.local.json
+appsettings.*.local.json
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Node / JS
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+coverage/
+
+# Editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

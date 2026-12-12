@@ -1,0 +1,42 @@
+# Local Windows development: one PostgreSQL instance per product (owner decision O-1) + Mailpit.
+# Usage: copy .env.example to .env (optional), then `docker compose up -d`.
+name: commp
+
+services:
+  postgres-af:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_AF_PASSWORD:-dev_postgres_af}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-af:/var/lib/postgresql/data
+      - ./deployments/af/compose/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  postgres-budox:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_BUDOX_PASSWORD:-dev_postgres_budox}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg-budox:/var/lib/postgresql/data
+      - ./deployments/budox/compose/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025" # web UI
+      - "1025:1025" # SMTP
+
+volumes:
+  pg-af:
+  pg-budox:

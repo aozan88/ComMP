@@ -1,0 +1,84 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "ComMP.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/system/status": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Product identity and health of this API",
+        "description": "Public. Used by the web and mobile shells to show the product name and theme.",
+        "operationId": "GetSystemStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SystemStatus": {
+        "required": [
+          "productId",
+          "productKey",
+          "displayName",
+          "theme",
+          "status",
+          "database",
+          "environment",
+          "version",
+          "serverTimeUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "productKey": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "database": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "serverTimeUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "System"
+    }
+  ]
+}
