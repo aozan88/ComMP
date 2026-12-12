@@ -13,6 +13,7 @@ apps/mobile/        Expo (SDK 58) + Expo Router; COMMP_PRODUCT=af|budox
 packages/api-client Typed client generated from the API's OpenAPI document
 packages/ui-tokens  Theme tokens per product
 deployments/<p>/    Per-product appsettings, local PostgreSQL init script, seed (Phase 1)
+deploy/             Hosted demo: Dockerfiles, Caddy, one compose stack per product (see deploy/README.md)
 docker-compose.yml  Local PostgreSQL for AF (5432) and Budox (5433) + Mailpit
 ```
 

@@ -82,3 +82,22 @@ jobs:
         run: |
           COMMP_PRODUCT=af    npx expo export --platform android --output-dir dist/af --clear
           COMMP_PRODUCT=budox npx expo export --platform android --output-dir dist/budox --clear
+
+  images:
+    # Hosted demo images (deploy/): catch Dockerfile and compose breakage before a server pulls main.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -f deploy/api.Dockerfile -t commp-api:ci .
+      - name: Build web images (AF and Budox)
+        run: |
+          docker build -f deploy/web.Dockerfile --build-arg PRODUCT=af    --build-arg API_URL=https://af.example.invalid    -t commp-web-af:ci .
+          docker build -f deploy/web.Dockerfile --build-arg PRODUCT=budox --build-arg API_URL=https://budox.example.invalid -t commp-web-budox:ci .
+      - name: Compose file is valid
+        working-directory: deploy
+        run: |
+          for p in af budox; do
+            ./new-env.sh "$p" "$p.example.invalid"
+            docker compose --env-file "$p.env" -f compose.yml config -q
+          done
