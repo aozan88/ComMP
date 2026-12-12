@@ -1,0 +1,94 @@
+# Hosted demo stack for ONE product (O-1): run it on that product's own server with that
+# product's own env file. AF and Budox never share a host, database, volume or secret.
+#   docker compose --env-file af.env -f compose.yml up -d --build
+# See deploy/README.md.
+name: commp-${COMMP_PRODUCT:?set COMMP_PRODUCT in the env file}
+
+x-api-env: &api-env
+  COMMP_PRODUCT: ${COMMP_PRODUCT}
+  ConnectionStrings__Default: Host=postgres;Database=commp_${COMMP_PRODUCT};Username=commp_${COMMP_PRODUCT}_app;Password=${COMMP_APP_PASSWORD:?};Gss Encryption Mode=Disable
+  ConnectionStrings__Migrations: Host=postgres;Database=commp_${COMMP_PRODUCT};Username=commp_${COMMP_PRODUCT}_owner;Password=${COMMP_OWNER_PASSWORD:?};Gss Encryption Mode=Disable
+  Auth__SigningKey: ${COMMP_AUTH_SIGNING_KEY:?}
+  Auth__HashKey: ${COMMP_AUTH_HASH_KEY:?}
+  Payments__SimulatorWebhookSecret: ${COMMP_SIMULATOR_WEBHOOK_SECRET:?}
+  Payments__PublicBaseUrl: ${COMMP_PUBLIC_URL:?}
+  Content__PublicSiteUrl: ${COMMP_PUBLIC_URL}
+  Cors__AllowedOrigins__0: ${COMMP_PUBLIC_URL}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${COMMP_POSTGRES_PASSWORD:?}
+      COMMP_PRODUCT: ${COMMP_PRODUCT}
+      COMMP_OWNER_PASSWORD: ${COMMP_OWNER_PASSWORD}
+      COMMP_APP_PASSWORD: ${COMMP_APP_PASSWORD}
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - ./postgres/init-roles.sh:/docker-entrypoint-initdb.d/10-init-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/api.Dockerfile
+    image: commp-api:${COMMP_IMAGE_TAG:-local}
+    restart: unless-stopped
+    environment: *api-env
+    volumes:
+      - storage:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # One-shot jobs: `docker compose ... run --rm migrate` then `... run --rm seed`.
+  migrate:
+    image: commp-api:${COMMP_IMAGE_TAG:-local}
+    command: ["migrate"]
+    environment: *api-env
+    profiles: [jobs]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  seed:
+    image: commp-api:${COMMP_IMAGE_TAG:-local}
+    command: ["seed"]
+    environment: *api-env
+    volumes:
+      - storage:/data
+    profiles: [jobs]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      args:
+        PRODUCT: ${COMMP_PRODUCT}
+        API_URL: ${COMMP_PUBLIC_URL}
+    image: commp-web-${COMMP_PRODUCT}:${COMMP_IMAGE_TAG:-local}
+    restart: unless-stopped
+    environment:
+      COMMP_SITE_ADDRESS: ${COMMP_SITE_ADDRESS:?}
+    ports:
+      - "${COMMP_HTTP_PORT:-80}:80"
+      - "${COMMP_HTTPS_PORT:-443}:443"
+      - "${COMMP_HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+
+volumes:
+  pg:
+  storage:
+  caddy-data:
+  caddy-config:

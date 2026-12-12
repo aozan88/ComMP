@@ -1,0 +1,24 @@
+# One product per host (O-1). COMMP_SITE_ADDRESS is the public host name, for example
+# af-demo.example.org; Caddy gets and renews its Let's Encrypt certificate automatically.
+{$COMMP_SITE_ADDRESS} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	@api path /api/* /health/* /openapi/*
+	handle @api {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
