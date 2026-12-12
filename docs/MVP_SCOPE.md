@@ -11,14 +11,19 @@ The MVP has two layers:
 - **MVP-Demo:** the smallest demonstrable implementation that proves the product's core value.
 - **MVP-Beta Foundation:** production-minded architecture, security, operational workflows and integration seams required before real users/data are onboarded.
 
+The MVP-Demo is delivered in two steps (`DISCUSSION.md` D-14, agreed 12 Dec 2026):
+
+- **Demo-1 (critical):** sections A–F below, except the items marked *(Demo-2)*. Web is the primary operational/admin surface; the Android development build proves member journeys (access, profile, events, payment views). No live social APIs, real payment credentials, real SMS/email, minors or real personal data.
+- **Demo-2:** section G (notifications), attendance, channel previews beyond the basic package, role-aware polish for all personas, inventory, PR directory, Budox Fight Night ticketing.
+
 Do not confuse “not visible in the demo” with “not architected.” Some concerns (audit, tenant boundaries, payment idempotency, privacy) must exist from the first commit.
 
 ## 2. MVP-Demo — must work end to end
 
 ### A. Organization setup
 - Separate AF and Budox configuration profiles.
-- Separate database and deployment configuration per application.
-- One AF branch and one Budox location seeded.
+- Separate infrastructure per application: only the codebase is shared; host, PostgreSQL instance, database, configuration and credentials are separate (owner decision O-1).
+- One AF branch (Eskişehir) and one Budox location seeded.
 - AF includes GEA as a sub-organization/program sharing AF identity.
 - Logo, app name, colors and public content are configurable.
 - Branch context and default branch are visible.
@@ -26,14 +31,15 @@ Do not confuse “not visible in the demo” with “not architected.” Some co
 ### B. Identity and roles
 - Email/phone OTP using adapter interfaces; development OTP provider allowed locally.
 - Guest/public mode.
-- Attendant, Member, Volunteer/Instructor, Editor, Finance, Branch Admin, Organization Admin and Sysadmin demo accounts.
-- Multiple scoped roles per user.
+- Relationship and permission are separate (D-22). Relationships: Attendant, Member, Volunteer (Guest needs no record). Permission roles: Instructor, Editor, EventManager, Finance, BranchAdmin, OrgAdmin, Sysadmin, Owner. A relationship grants no permissions. No "Student" type: course participation is a course enrolment.
+- Demo accounts cover each relationship and each permission role.
+- Multiple relationships and multiple scoped role assignments per person.
 - Branch access list + one default branch.
 - Admin context switch across authorized branches.
 
 ### C. People and relationship follow-up
 - Search/list/filter people.
-- Profile card with photo/avatar, membership status, default branch, role badges, course/event history and dues status.
+- Profile card with photo/avatar, relationship badges, permission-role badges, default branch, course/event history and a read-only payment status derived from Finance, shown only to the person and to permitted staff (D-07).
 - Quick follow-up form with configurable selections.
 - Generate suggested note from selected facts using deterministic templates first; AI provider can be plugged in later.
 - Confirm/edit before save.
@@ -44,27 +50,31 @@ Do not confuse “not visible in the demo” with “not architected.” Some co
 - Request/approval, invite-only and open registration.
 - Capacity and waitlist.
 - Event list/detail and registration management.
-- Course definition and student enrolment.
-- Attendance can be manual in demo; QR check-in is P1.
+- Course definition and course enrolment.
+- Attendance *(Demo-2)*; QR check-in is P1.
 
 ### E. Dues and payment
 - Dues plans and obligations.
 - Manual payment recording (cash, POS, bank transfer).
-- Online payment sandbox flow for one selected provider per country/pilot.
+- Online payment through `SimulatedPaymentProvider`, visibly labelled DEMO ONLY and impossible to enable in production (D-09). Real provider sandboxes follow when merchant credentials exist.
 - Webhook verification and idempotency.
 - Separate financial purposes and account mapping.
 - Basic finance dashboard: due, paid, overdue, exempt, refunded.
 - Never store card data.
 
 ### F. Content and distribution
-- Canonical content editor with title, body, image, category, language, source/credit and CTA.
+- Canonical content editor with title, body, image, category, language, source/credit, CTA and publishing unit (AF or GEA; branding follows it, D-17).
+- Media provenance: source, licence/permission basis, allowed channels, review date; EXIF location removed from public images (D-26).
 - Daily quote/person template with portrait, attributed quote, context and source.
 - In-app feed and website preview/public endpoint.
-- Channel-specific preview (Instagram square/portrait, Facebook, YouTube metadata).
+- Channel-specific preview (Instagram square/portrait, Facebook, YouTube metadata) *(Demo-2)*.
 - Copy/download publishing package for manual posting.
-- Direct publishing only as a feature-flagged experiment for an eligible test account; manual workflow remains available.
+- Direct publishing only as a feature-flagged experiment for an eligible test account *(Phase 3)*; manual workflow remains available.
 
-### G. Notifications
+### G. Notifications *(Demo-2, D-23)*
+
+Demo-1 keeps only minimum contact records; none of the items below is built before Demo-2.
+
 - User preference screen by category.
 - Quiet hours and frequency settings.
 - Event reminder scheduling.
@@ -74,7 +84,9 @@ Do not confuse “not visible in the demo” with “not architected.” Some co
 
 ## 3. Role-specific screens
 
-| Role | Primary screens |
+Rows Guest to Volunteer are relationships; the rest are permission roles that add screens to whatever relationship the person has. In Demo-1, staff screens are built on web only; Android covers the member-facing screens.
+
+| Relationship / role | Primary screens |
 |---|---|
 | Guest | Home/feed, daily content, public events, event detail/request, bulletin subscription, public product/order request |
 | Attendant | Guest screens + my registrations, payment link/status, invitation inbox |
@@ -96,11 +108,12 @@ Avoid creating a separate app screen for every role. Use a role-aware navigation
 
 ### ComMP-AF
 - Organization: Aktiffelsefe (synthetic demo tenant).
-- Branch: one selected pilot branch (confirm branch before seeding).
+- Branch: Eskişehir (owner decision).
 - Sub-organization: GEA.
-- People: 12–20 synthetic records across Guest/Attendant/Member/Volunteer/Editor/Finance/Admin.
-- One person holds AF Member + GEA Volunteer.
-- One person holds AF Volunteer + GEA Member or another deliberately contrasting combination.
+- People: 12–20 synthetic adult records covering every relationship (Attendant, Member, Volunteer) and every permission role (Instructor, Editor, EventManager, Finance, BranchAdmin, OrgAdmin, Sysadmin, Owner).
+- One person is AF Member + GEA Volunteer with no Editor role (cannot edit content).
+- One person is AF Volunteer + GEA Member or another deliberately contrasting combination.
+- One instructor who is not an association member.
 - Events: public philosophy seminar, private member workshop, referral dinner, volunteer activity.
 - Course: Tai Chi or Yoga sample.
 - Dues: monthly/annual dues plan, one paid, one due, one exempt.
@@ -110,10 +123,10 @@ Avoid creating a separate app screen for every role. Use a role-aware navigation
 - Organization: Budox (synthetic demo organization).
 - Location: one selected pilot location.
 - Courses: Boxing, MMA, Kickboxing, Taekwondo.
-- People: synthetic guest, trial student, active student, instructor, finance, admin.
+- People: synthetic adults only (D-19): a guest, a trial participant (Attendant), an enrolled participant (Member + course enrolment), an instructor, finance, admin.
 - Events: public Fight Night and invite/eligibility-based camp.
 - Dues/course fee: one paid, one overdue, one manual POS payment.
-- Inventory: branded shirt/gloves as simple stock/order examples.
+- Inventory *(Demo-2)*: branded shirt/gloves as simple stock/order examples.
 
 All names, emails, phone numbers, payments and images must be fictional or rights-cleared.
 
@@ -141,13 +154,14 @@ All names, emails, phone numbers, payments and images must be fictional or right
 - [ ] Editor can create a quote/person post with image and attribution.
 - [ ] Editor can publish to app/website and prepare manual social package.
 - [ ] Finance can create and reconcile dues.
-- [ ] Payment sandbox callback updates the correct obligation exactly once.
-- [ ] Member can configure notification categories and quiet hours.
+- [ ] Simulated payment webhook updates the correct obligation exactly once.
+- [ ] A person with only a relationship (e.g. AF Member + GEA Volunteer) is denied content editing; with an Editor role it is allowed.
+- [ ] *(Demo-2)* Member can configure notification categories and quiet hours.
 - [ ] Branch admin and organization admin have different access boundaries.
 
 ### Engineering
 - [ ] Separate AF/Budox app configuration.
-- [ ] Separate database connection and deployment secret set.
+- [ ] Separate PostgreSQL instance, runtime/migration database roles and secret set per product.
 - [ ] Database migrations run from clean state.
 - [ ] Seed scripts are deterministic and safe to re-run.
 - [ ] Authorization tests cover branch and sub-organization boundaries.
@@ -163,9 +177,9 @@ All names, emails, phone numbers, payments and images must be fictional or right
 2. Request seminar attendance.
 3. Admin approves and converts the person to Attendant/Member.
 4. Open the profile card and record quick follow-up selections; show generated note.
-5. Show AF Member + GEA Volunteer roles on the same person.
-6. Create a dues obligation and pay through sandbox; show webhook-confirmed payment.
+5. Show AF Member + GEA Volunteer relationships on the same person, and that this person cannot edit content without an Editor role.
+6. Create a dues obligation and pay through the DEMO ONLY simulator; show webhook-confirmed payment.
 7. Open Editor, create a daily quote/person content item and preview the app/website/social formats.
-8. Show manual publish package and optional eligible-account direct publish experiment.
-9. Switch to Budox demo; show courses, student, fee, attendance and camp eligibility.
+8. Show the manual publish package.
+9. Switch to the Budox demo (separate deployment); show courses, a course enrolment, the fee and a camp invitation.
 10. Finish with branch-level vs organization-level admin view.

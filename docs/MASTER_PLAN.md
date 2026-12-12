@@ -10,7 +10,7 @@ ComMP is a long-term personal product project, not a short-term growth or moneti
 
 Long-term viability is based on:
 - useful shared domain core;
-- separate branded deployments;
+- separate branded deployments on separate infrastructure (only the codebase is shared);
 - low operational burden;
 - optional paid support/customization for future adopters;
 - realistic expectation that the market is niche and not every organization is a fit.
@@ -19,7 +19,7 @@ Do not optimize the architecture for hypothetical hundreds of thousands of users
 
 ## 2. Product pillars
 
-1. **People & Relationships:** participant journey, member/student lifecycle, quick mentor follow-up, role/scope.
+1. **People & Relationships:** participant journey, relationship lifecycle (Attendant/Member/Volunteer) kept separate from permission roles, course enrolment, quick mentor follow-up, scope.
 2. **Activities & Learning:** public/private/referral events, courses, attendance, development stages.
 3. **Finance & Contributions:** dues, fees, donations, payment collection, reconciliation and recipient/account mapping.
 4. **Content & Reach:** canonical content, website, social adapters, newsletter, daily editorial standards.
@@ -47,29 +47,30 @@ Exit criteria:
 - AF and Budox configs produce separate application profiles;
 - no product-specific business rules are hard-coded into shared core.
 
-### Phase 1 — Core demo
-**Goal:** show the three critical value propositions.
+### Phase 1 — Core demo (Demo-1)
+**Goal:** show the three critical value propositions. Scope as agreed in `DISCUSSION.md` D-14; Phase 1 starts only when the owner authorizes it after the Phase 0 report (D-28).
 
 Scope:
-- authentication and scoped roles;
+- authentication, relationships and scoped permission roles as separate records (D-22);
 - organization/branch/sub-organization;
 - people/profile card;
 - quick follow-up choices + generated note;
 - events and registration;
 - dues plan/obligation;
 - manual payment;
-- one online payment sandbox path;
+- one online payment path through the DEMO ONLY simulator (D-09);
 - canonical content + app/web publishing;
 - channel-ready manual package;
-- basic notification preferences;
-- role-aware screens.
+- web admin screens; Android member screens.
+
+Not in Phase 1 (Demo-2, D-23): notification preferences, push and reminders, attendance, role-aware polish for all personas.
 
 Demo environments:
 - AF: one branch + GEA sub-organization + synthetic people.
-- Budox: one location + courses + synthetic students.
+- Budox: one location + courses + synthetic adult course participants.
 
 Exit criteria:
-- demo acceptance checklist in `MVP_SCOPE.md` passes;
+- Demo-1 part of the acceptance checklist in `MVP_SCOPE.md` passes;
 - payment webhook is idempotent;
 - cross-branch authorization tests pass;
 - content can be shown in app and public website;
@@ -98,7 +99,8 @@ Exit criteria:
 - privacy notice/consent and media permissions reviewed;
 - live payment settlement and refund tested;
 - real-data import signed off by organization;
-- support owner and recovery process identified.
+- support owner and recovery process identified;
+- `DISCUSSION.md` Phase 2 gates closed: each organization has (or agrees to open) its own Apple/Google developer accounts, otherwise fall back to one picker app with separate backends (D-03); OTP safeguards and MFA for privileged roles (D-06); demo assumptions confirmed (D-15); statutory receipt rule from the accountant (D-18); guardian model before child records (D-19); KVKK/GDPR hosting and transfer review per product (D-25); import/merge plan (D-27).
 
 ### Phase 3 — Content distribution and growth automation
 **Goal:** reduce editor workload without promising unsupported automation.
@@ -217,7 +219,7 @@ Configuration must be validated and versioned. Avoid customer-specific source br
 ### Aktiffelsefe / GEA
 Validate:
 - public seminar registration;
-- conversion from attendant to member;
+- conversion from Attendant to Member relationship;
 - private and referral event eligibility;
 - GEA sub-organization role distinction;
 - dues paid to association;
@@ -227,7 +229,7 @@ Validate:
 
 ### Budox
 Validate:
-- trial training to student conversion;
+- trial training to course enrolment;
 - course enrolment and course fee;
 - recurring dues/payment tracking;
 - instructor attendance;
@@ -238,7 +240,7 @@ Validate:
 
 ## 7. Sustainability and cost principles
 
-- Keep pilot hosting small and separately measurable per deployment.
+- Keep pilot hosting small and separately measurable per deployment; each product has its own infrastructure and bill.
 - Prefer free tiers for low-volume workloads, but never design as if free tiers are guaranteed forever.
 - Media storage is quota-controlled; compress and retain only what is needed.
 - Avoid paid third-party AI for every daily post; use templates and human editing for routine content.
@@ -273,4 +275,4 @@ Validate:
 - Claude Code should not silently change stack, data boundaries, role model or payment lifecycle.
 - Each phase ends with a demo and acceptance checklist.
 - Real data and live payment activation require organization sign-off.
-- External artifact review (Claude feasibility) remains an outstanding reconciliation item.
+- The Claude feasibility study and the ChatGPT review are reconciled in `DISCUSSION.md`; the owner signed off the Demo-1 decisions on 12 December 2026.

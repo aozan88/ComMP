@@ -3,7 +3,7 @@
 > A modular operating system for organizations that manage people, learning, activities, contributions and communications — without losing the human relationships and volunteer culture that make them work.
 
 **Documentation baseline:** 12 December 2026  
-**Status:** Product definition / pre-implementation baseline  
+**Status:** Pre-implementation baseline; Demo-1 decisions signed off by the owner on 12 December 2026 (`DISCUSSION.md`)  
 **Repository:** https://github.com/aozan88/ComMP
 
 ## What ComMP is
@@ -25,10 +25,10 @@ It is not intended to replace WhatsApp, Instagram or the human contact between a
 
 | Product | Deployment | Initial demo data |
 |---|---|---|
-| ComMP-AF | Separate app, backend deployment and database | One Aktiffelsefe branch; GEA represented as a sub-organization/program sharing the same person identity |
-| ComMP-Budox | Separate app, backend deployment and database | One Budox location; sample courses, students, dues and events |
+| ComMP-AF | Separate app, infrastructure, backend deployment and database | One Aktiffelsefe branch; GEA represented as a sub-organization/program sharing the same person identity |
+| ComMP-Budox | Separate app, infrastructure, backend deployment and database | One Budox location; sample courses, course enrolments, dues and events |
 
-The products share a codebase/domain model, not live user data or a shared production database.
+The products share only the codebase and domain model. Infrastructure, servers, PostgreSQL servers, databases, configuration and credentials are separate per product, in every hosted environment.
 
 ## Technology decisions
 
@@ -52,12 +52,14 @@ The products share a codebase/domain model, not live user data or a shared produ
 4. `MASTER_PLAN.md` — full lifecycle and phased product plan.
 5. `ROADMAP.md` — implementation sequence and demo milestones.
 6. `CLAUDE_HANDOFF.md` — implementation instructions and decisions for Claude Code.
+7. `DISCUSSION.md` — review log and agreed decisions; these override the documents above where they differ.
+8. `CLAUDE_CODE_BRIEF.md` — the current implementation brief.
 
 ## Guiding principles
 
 1. Human connection before automation.
 2. Configuration before customer-specific code.
-3. One person can hold different roles in different organizational scopes.
+3. One person can hold different relationships (Guest, Attendant, Member, Volunteer) and different permission roles in different organizational scopes. A relationship never grants permissions.
 4. A person has one default branch, but authorized staff can work across branches.
 5. Membership dues and commercial sales are distinct financial purposes and may settle into different accounts.
 6. The organization remains the owner/controller of its data and credentials.
@@ -77,4 +79,4 @@ The products share a codebase/domain model, not live user data or a shared produ
 
 ## Source and validation note
 
-The Claude Artifact URL shared during planning could not be retrieved in this session. The current baseline therefore incorporates the decisions and risks explicitly shared in the conversation, plus current official provider documentation. When the Claude artifact is exported as Markdown/PDF/HTML, its Q&A and risk sections should be reconciled against this baseline before implementation is considered frozen.
+The Claude feasibility study is in this folder (Turkish) and has been reconciled in `DISCUSSION.md`, together with ChatGPT's independent review. The owner signed off the Demo-1 decisions on 12 December 2026, and the documents in this folder were updated to match.

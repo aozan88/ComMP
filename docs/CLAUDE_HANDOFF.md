@@ -1,6 +1,6 @@
 # Claude Code Handoff — ComMP
 
-This file is the implementation contract for Claude Code. Read all documents in this folder before changing architecture or generating code.
+This file is the implementation contract for Claude Code. Read all documents in this folder before changing architecture or generating code. Agreed and decided items in `DISCUSSION.md` (owner sign-off 12 December 2026) override this file where they differ; `CLAUDE_CODE_BRIEF.md` is the working brief.
 
 ## 1. Mission
 
@@ -9,9 +9,8 @@ Implement ComMP as a maintainable modular monolith with:
 - PostgreSQL;
 - React + TypeScript for web;
 - React Native + Expo for mobile;
-- separate AF and Budox deployments/databases;
-- shared source code and domain model;
-- AF/GEA shared identity with scoped roles;
+- only the source code and domain model shared between AF and Budox; infrastructure, servers, PostgreSQL servers, databases, configuration and credentials separate per product;
+- AF/GEA shared identity, with relationships (Attendant, Member, Volunteer) separate from scoped permission roles;
 - payment, content and people workflows as the first critical vertical slices.
 
 The first objective is a demonstrable AF one-branch + Budox one-location environment with synthetic data.
@@ -20,9 +19,9 @@ The first objective is a demonstrable AF one-branch + Budox one-location environ
 
 1. Do not change the stack without explicit approval.
 2. Do not introduce microservices for MVP.
-3. Do not create a shared AF/Budox production database or cross-product identity.
+3. Do not create a shared AF/Budox database, server, configuration or cross-product identity in any hosted environment. Only the codebase is shared.
 4. GEA is an AF sub-organization/program, not a separate deployment/tenant in the first model.
-5. One person may have different roles in AF and GEA scopes.
+5. One person may have different relationships and roles in AF and GEA scopes. A relationship (Guest, Attendant, Member, Volunteer) never grants permissions; permissions come only from scoped role assignments (Instructor, Editor, EventManager, Finance, BranchAdmin, OrgAdmin, Sysadmin, Owner). There is no Student type.
 6. Every person membership has one default branch; additional branch access is separate.
 7. Managers can switch to authorized branches without changing the user's default branch.
 8. Finance separates purpose, legal recipient and financial account. Same bank account may receive multiple purposes.
@@ -56,8 +55,9 @@ The first objective is a demonstrable AF one-branch + Budox one-location environ
 
 ### Slice B — Organization/access
 - organization/branch/sub-organization;
-- user/person;
-- role assignments and permissions;
+- person and user account;
+- relationships (organization memberships) and scoped permission-role assignments as separate records;
+- permission catalog;
 - default branch and context switch;
 - seed AF/GEA and Budox;
 - authorization tests.
@@ -72,13 +72,13 @@ The first objective is a demonstrable AF one-branch + Budox one-location environ
 ### Slice D — Events/courses
 - event visibility and registration;
 - course enrolment;
-- basic attendance.
+- basic attendance (Demo-2).
 
 ### Slice E — Finance
 - dues plan/obligation;
 - financial purpose/recipient/account mapping;
 - manual payments;
-- sandbox provider and verified webhook.
+- `SimulatedPaymentProvider` (DEMO ONLY) and verified webhook; real provider sandbox when credentials exist.
 
 ### Slice F — Content
 - canonical content and media;
@@ -86,7 +86,7 @@ The first objective is a demonstrable AF one-branch + Budox one-location environ
 - app feed/public website;
 - channel-ready manual package.
 
-### Slice G — Notifications and role-aware UI
+### Slice G — Notifications and role-aware UI (Demo-2)
 - categories/preferences/quiet hours;
 - Expo push;
 - role-aware screens;
@@ -119,8 +119,8 @@ Prefer:
 - `SubOrganization`
 - `Person`
 - `UserAccount`
-- `OrganizationMembership`
-- `ScopedRoleAssignment`
+- `OrganizationMembership` (relationship: Attendant / Member / Volunteer, with lifecycle state)
+- `ScopedRoleAssignment` (permission role with scope and validity)
 - `BranchAccess`
 - `DefaultBranchId`
 - `Event`
@@ -135,15 +135,17 @@ Prefer:
 - `FinancialPurpose`
 - `LegalRecipient`
 - `FinancialAccount`
-- `ContentItem`
+- `ContentItem` (with `PublishingUnitId`)
 - `ContentVariant`
 - `ChannelConnection`
-- `NotificationPreference`
+- `PrivacyNoticeAcknowledgement`
+- `ConsentRecord`
+- `NotificationPreference` (Demo-2)
 - `FollowUpSignal`
 - `FollowUpNote`
 - `AuditEvent`
 
-Avoid ambiguous `Customer` for association members; use `Person`, `Member`, `Student` or `Attendant` according to domain context.
+Avoid ambiguous `Customer` for association members; use `Person` with its relationship (`Attendant`, `Member`, `Volunteer`). Do not introduce a `Student` type: course participation is `CourseEnrollment`.
 
 ## 7. Definition of done for a vertical slice
 
@@ -159,9 +161,9 @@ A slice is complete only when:
 - docs are updated;
 - the application still starts from a clean clone.
 
-## 8. Questions to raise rather than assume
+## 8. Questions to confirm before real data
 
-Stop and ask before implementing:
+For Demo-1 these are answered with replaceable demo assumptions (`DISCUSSION.md` D-15); do not stop for them. They must be confirmed with the organizations before Phase 2 (real data):
 - Which AF branch is the pilot branch?
 - Which legal entity receives AF dues?
 - Does AF have a separate related business for product sales?
@@ -194,4 +196,4 @@ Before implementation, produce:
 4. list of assumptions and blocking questions;
 5. confirmation that the architecture decisions above are understood.
 
-Then implement only Milestone 0.
+Then implement only Milestone 0. The review this section asks for is done (`DISCUSSION.md`, `CLAUDE_CODE_BRIEF.md`). After Milestone 0, stop at the gate; Phase 1 starts only when the owner authorizes it (D-28).
