@@ -22,7 +22,7 @@ public static class DependencyInjection
 {
     public const string ReadyTag = "ready";
 
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration, bool isDevelopment, bool isProduction = false)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration, bool isDevelopment, bool isProduction = false, bool isDemo = false)
     {
         services.AddOptions<DatabaseOptions>()
             .Bind(configuration.GetSection(DatabaseOptions.SectionName))
@@ -55,6 +55,17 @@ public static class DependencyInjection
             // D-06: the development code sink cannot be enabled outside Development.
             services.AddSingleton<DevelopmentOtpSender>();
             services.AddSingleton<IOtpSender>(sp => sp.GetRequiredService<DevelopmentOtpSender>());
+        }
+        else if (isDemo)
+        {
+            // D-36: hosted demo only; the inbox is read with a shared key from the server's env file.
+            services.AddOptions<DemoInboxOptions>()
+                .Bind(configuration.GetSection(DemoInboxOptions.SectionName))
+                .Validate(o => o.Key is { Length: >= 32 }, "DemoInbox:Key must be at least 32 characters.")
+                .Validate(o => o.Key?.StartsWith("dev-", StringComparison.Ordinal) != true, "DemoInbox:Key must come from the server's env file.")
+                .ValidateOnStart();
+            services.AddSingleton<DemoInboxOtpSender>();
+            services.AddSingleton<IOtpSender>(sp => sp.GetRequiredService<DemoInboxOtpSender>());
         }
         else
         {

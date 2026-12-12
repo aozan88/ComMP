@@ -16,7 +16,7 @@ internal sealed class HmacSecretHasher(IOptions<AuthOptions> options) : ISecretH
     }
 
     public bool FixedTimeEquals(string a, string b) =>
-        CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(a), Encoding.ASCII.GetBytes(b));
+        CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(a), Encoding.UTF8.GetBytes(b));
 
     public string NewToken() => Base64Url(RandomNumberGenerator.GetBytes(32));
 

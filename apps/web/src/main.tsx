@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import { theme } from './env';
 import { Layout } from './Layout';
 import { AdminHome } from './pages/AdminHome';
+import { DemoInbox } from './pages/DemoInbox';
 import { AccessAdmin } from './pages/admin/AccessAdmin';
 import { AuditLog } from './pages/admin/AuditLog';
 import { RequireSession } from './pages/admin/RequireSession';
@@ -36,6 +37,7 @@ createRoot(document.getElementById('root')!).render(
           <Route element={<Layout />}>
             <Route index element={<PublicHome />} />
             <Route path="login" element={<Login />} />
+            <Route path="demo/inbox" element={<DemoInbox />} />
             <Route path="c/:contentId" element={<ContentPage />} />
             <Route
               path="admin"

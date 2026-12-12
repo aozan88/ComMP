@@ -1,9 +1,10 @@
 import { ApiError } from '@commp/api-client';
 import { useState, type FormEvent } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { requestCode } from '../api';
 import { t } from '../i18n';
 import { useSession } from '../session';
+import { useSystemStatus } from '../useSystemStatus';
 
 export function Login() {
   const { me, signIn } = useSession();
@@ -14,6 +15,8 @@ export function Login() {
   const [step, setStep] = useState<'contact' | 'code'>('contact');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const status = useSystemStatus();
+  const isDemo = status.kind === 'ok' && status.status.environment === 'Demo';
   const next = (location.state as { from?: string } | null)?.from ?? '/admin';
 
   if (me) {
@@ -76,6 +79,14 @@ export function Login() {
           </label>
           <button disabled={busy}>{t.verify}</button>
           {import.meta.env.DEV && <p className="muted small">{t.devHint}</p>}
+          {isDemo && (
+            <p className="muted small">
+              {t.demoHint}{' '}
+              <Link to="/demo/inbox" target="_blank">
+                {t.demoInbox}
+              </Link>
+            </p>
+          )}
         </form>
       )}
       {error && (

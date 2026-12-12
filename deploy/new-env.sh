@@ -20,5 +20,7 @@ COMMP_APP_PASSWORD=$(secret)
 COMMP_AUTH_SIGNING_KEY=$(secret)
 COMMP_AUTH_HASH_KEY=$(secret)
 COMMP_SIMULATOR_WEBHOOK_SECRET=$(secret)
+# Give this to demo testers: it opens https://$host/demo/inbox (sign-in codes).
+COMMP_DEMO_INBOX_KEY=$(openssl rand -hex 16)
 ENV
 echo "Wrote $file"

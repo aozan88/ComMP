@@ -27,12 +27,20 @@ internal static class TestProducts
         DevConfiguration(product).GetConnectionString(name)
         ?? throw new InvalidOperationException($"No {name} connection for {product}");
 
-    public static WebApplicationFactory<Program> CreateFactory(string product, IDictionary<string, string?>? overrides = null) =>
+    public static WebApplicationFactory<Program> CreateFactory(string product, IDictionary<string, string?>? overrides = null, string environment = "Development") =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
-            builder.UseEnvironment("Development");
+            builder.UseEnvironment(environment);
             builder.UseSetting("COMMP_PRODUCT", product);
             builder.UseSetting("RateLimiting:AuthPerMinute", "100000");
+            if (environment != "Development" && overrides is not null)
+            {
+                // Program reads some settings (auth keys) before the app configuration below applies.
+                foreach (var (key, value) in overrides)
+                {
+                    builder.UseSetting(key, value);
+                }
+            }
             builder.ConfigureAppConfiguration((_, config) =>
             {
                 config.AddInMemoryCollection(new Dictionary<string, string?> { ["Auth:OtpRequestsPer15Minutes"] = "10000" });

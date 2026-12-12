@@ -19,6 +19,8 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
     var productKey = builder.AddProductConfiguration(args);
+    // Hosted demo (D-35/D-36): synthetic data on a server; neither Development nor Production.
+    var isDemo = builder.Environment.IsEnvironment(DemoEnvironment.Name);
 
     builder.Services.AddSerilog((services, logger) =>
     {
@@ -44,7 +46,7 @@ try
         .ValidateOnStart();
     builder.Services.AddSingleton(TimeProvider.System);
     builder.Services.AddApplication();
-    builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.IsDevelopment(), builder.Environment.IsProduction());
+    builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.IsDevelopment(), builder.Environment.IsProduction(), isDemo);
     builder.Services.AddCommpAuthentication(builder.Configuration);
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<ProblemExceptionHandler>();
@@ -94,7 +96,7 @@ try
     app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
     app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = c => c.Tags.Contains(ComMP.Infrastructure.DependencyInjection.ReadyTag) });
     app.MapSystemEndpoints();
-    app.MapAuthEndpoints(app.Environment.IsDevelopment());
+    app.MapAuthEndpoints(app.Environment.IsDevelopment(), isDemo);
     app.MapAccessEndpoints();
     app.MapPeopleEndpoints();
     app.MapEventsEndpoints();
