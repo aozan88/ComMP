@@ -8,6 +8,8 @@ interface AuthContextValue {
   requestCode(contact: string): Promise<void>;
   verifyCode(contact: string, code: string): Promise<void>;
   signOut(): Promise<void>;
+  /** Development API only; null elsewhere. */
+  devCode(contact: string): Promise<string | null>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -39,7 +41,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await session.signOut();
   }, []);
 
-  const value = useMemo(() => ({ status, requestCode, verifyCode, signOut }), [status, requestCode, verifyCode, signOut]);
+  const devCode = useCallback((contact: string) => authApi.devCode(contact.trim()), []);
+
+  const value = useMemo(
+    () => ({ status, requestCode, verifyCode, signOut, devCode }),
+    [status, requestCode, verifyCode, signOut, devCode],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

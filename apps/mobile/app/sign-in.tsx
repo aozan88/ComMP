@@ -17,7 +17,7 @@ function messageFor(error: unknown): string {
 }
 
 export default function SignIn() {
-  const { requestCode, verifyCode } = useAuth();
+  const { requestCode, verifyCode, devCode } = useAuth();
   const [step, setStep] = useState<Step>({ kind: 'contact' });
   const [contact, setContact] = useState('');
   const [code, setCode] = useState('');
@@ -88,6 +88,13 @@ export default function SignIn() {
                 })
               }
             />
+            {__DEV__ && (
+              <Button
+                label={t('auth.devFill')}
+                variant="secondary"
+                onPress={() => void devCode(step.contact).then((value) => value && setCode(value))}
+              />
+            )}
             <Button
               label={t('auth.changeContact')}
               variant="secondary"
