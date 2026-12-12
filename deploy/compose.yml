@@ -11,6 +11,7 @@ x-api-env: &api-env
   Auth__SigningKey: ${COMMP_AUTH_SIGNING_KEY:?}
   Auth__HashKey: ${COMMP_AUTH_HASH_KEY:?}
   Payments__SimulatorWebhookSecret: ${COMMP_SIMULATOR_WEBHOOK_SECRET:?}
+  DemoInbox__Key: ${COMMP_DEMO_INBOX_KEY:?}
   Payments__PublicBaseUrl: ${COMMP_PUBLIC_URL:?}
   Content__PublicSiteUrl: ${COMMP_PUBLIC_URL}
   Cors__AllowedOrigins__0: ${COMMP_PUBLIC_URL}

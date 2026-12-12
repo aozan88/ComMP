@@ -31,6 +31,7 @@ $D run --rm migrate                       # owner role; grants the runtime role
 $D run --rm seed                          # synthetic demo data + demo images
 $D up -d
 curl https://af-demo.example.org/health/ready   # -> Healthy
+grep COMMP_DEMO_INBOX_KEY af.env                # key for the demo code inbox
 ```
 
 On the Budox server do the same with `budox` and the Budox host name. Never copy one
@@ -56,7 +57,10 @@ $D down -v && $D up -d postgres && $D run --rm migrate && $D run --rm seed && $D
 - The `Demo` environment refuses `dev-` keys: `new-env.sh` generates fresh ones.
 - The payment simulator works in `Demo` and can never run in `Production`.
 - Demo seed data is refused in `Production`.
-- `/api/dev/otp` does not exist outside Development (D-06).
+- `/api/dev/otp` does not exist outside Development (D-06). Testers read their sign-in code at
+  `https://<host>/demo/inbox` with the `COMMP_DEMO_INBOX_KEY` from the env file (D-36). The key
+  is typed in by hand: never put it in a web or mobile build. Change it with a new value in the
+  env file and `$D up -d api`.
 - Only synthetic data. Before any real person's data: the Phase 2 hosting review (D-25),
   a real OTP provider and backups off the server.
 

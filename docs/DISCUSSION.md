@@ -477,3 +477,12 @@ Small choices made while building the skeleton; none changes a baseline decision
 - **Roles.** Migrations run as the owner role (`migrate` job); the API connects as the runtime role. Only the web container is exposed; the API trusts forwarded headers because only Caddy reaches it.
 - **Provider** is the owner's choice (small VM per product recommended). Synthetic data only until the Phase 2 hosting review (D-25).
 
+### D-36 · TECH · DECIDED (owner, 12 Dec 2026) — Sign-in codes on the hosted demo
+
+D-06 keeps the development code sink and `/api/dev/otp` in Development only, and no real OTP provider exists before Phase 2, so nobody could sign in on the hosted demo. The owner chose a **key-protected demo inbox**:
+
+- Exists only when `ASPNETCORE_ENVIRONMENT=Demo`; not in Development (which keeps `/api/dev/otp`) and never in Production. The API refuses to start in Demo without `DemoInbox:Key` (at least 32 characters, not `dev-`).
+- `GET /api/demo/inbox` with header `X-Demo-Key` returns the unexpired codes (latest per contact, at most 50), compared in constant time and rate-limited like the auth endpoints. Codes are kept in memory only and never logged.
+- Testers open `/demo/inbox` on the product's web origin and type the key. The key lives in the server's env file and is handed out by hand; it is never in a web or mobile bundle (the mobile preview builds only link to the page).
+- Synthetic data only: before real people use a hosted environment, a real OTP provider replaces it (Phase 2).
+

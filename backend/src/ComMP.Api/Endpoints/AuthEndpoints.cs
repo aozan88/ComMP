@@ -19,6 +19,13 @@ public sealed record TokenResponse(string AccessToken, DateTimeOffset AccessToke
 
 public sealed record DevOtpResponse(string Contact, string Code, DateTimeOffset SentAt);
 
+public sealed record DemoInboxResponse(IReadOnlyList<DemoInboxEntry> Codes);
+
+internal static class DemoEnvironment
+{
+    public const string Name = "Demo";
+}
+
 internal static class AuthEndpoints
 {
     public const string RefreshCookie = "commp_rt";
@@ -26,7 +33,10 @@ internal static class AuthEndpoints
     /// <summary>Browsers must send this header on cookie-based refresh/logout; it forces a CORS preflight (CSRF guard).</summary>
     public const string ClientHeader = "X-Commp-Client";
 
-    public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app, bool isDevelopment)
+    /// <summary>Shared key for the hosted demo inbox (D-36).</summary>
+    public const string DemoKeyHeader = "X-Demo-Key";
+
+    public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app, bool isDevelopment, bool isDemo = false)
     {
         var group = app.MapGroup("/api/auth").WithTags("Auth").RequireRateLimiting(AuthenticationSetup.AuthRateLimit);
 
@@ -92,6 +102,23 @@ internal static class AuthEndpoints
                 .WithTags("Development")
                 .WithName("GetDevOtp")
                 .WithSummary("Development only: latest sign-in code sent to a contact.")
+                .ExcludeFromDescription();
+        }
+
+        if (isDemo)
+        {
+            // D-36: exists only in the hosted Demo environment; the key comes from the server's env file.
+            app.MapGet("/api/demo/inbox", (HttpContext http, DemoInboxOtpSender inbox,
+                    Microsoft.Extensions.Options.IOptions<DemoInboxOptions> options, ISecretHasher hasher) =>
+                {
+                    var key = http.Request.Headers[DemoKeyHeader].ToString();
+                    return key.Length > 0 && hasher.FixedTimeEquals(key, options.Value.Key)
+                        ? Results.Ok(new DemoInboxResponse(inbox.Recent()))
+                        : Results.Unauthorized();
+                })
+                .RequireRateLimiting(AuthenticationSetup.AuthRateLimit)
+                .WithTags("Demo")
+                .WithName("GetDemoInbox")
                 .ExcludeFromDescription();
         }
 
