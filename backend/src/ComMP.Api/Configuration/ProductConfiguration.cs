@@ -37,6 +37,8 @@ internal static class ProductConfiguration
         // Product files sit above appsettings.json; environment variables and
         // command-line arguments still win, so they are added again on top.
         builder.Configuration
+            // Relative storage paths in product files are relative to the product folder (deployments/{product}).
+            .AddInMemoryCollection([new("Storage:BaseDirectory", Path.Combine(root, key))])
             .AddJsonFile(Path.Combine(dir, "appsettings.json"), optional: false, reloadOnChange: false)
             .AddJsonFile(Path.Combine(dir, $"appsettings.{builder.Environment.EnvironmentName}.json"), optional: true, reloadOnChange: false)
             .AddEnvironmentVariables()

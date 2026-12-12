@@ -440,5 +440,144 @@
         "dueInDays": -20
       }
     ]
+  },
+  "content": {
+    "media": [
+      {
+        "key": "ada-portre",
+        "art": "portrait",
+        "primary": "#1F3A5F",
+        "accent": "#C9A227",
+        "altText": "Kurgusal düşünür Ada Demir için soyut portre çizimi",
+        "allowedChannels": [
+          "App",
+          "Website",
+          "Instagram",
+          "Facebook",
+          "WhatsApp"
+        ]
+      },
+      {
+        "key": "seminer-gorsel",
+        "art": "event",
+        "primary": "#1F3A5F",
+        "accent": "#C9A227",
+        "altText": "Felsefe semineri için soyut daire deseni",
+        "allowedChannels": [
+          "App",
+          "Website",
+          "Instagram",
+          "Facebook"
+        ]
+      },
+      {
+        "key": "nefes-gorsel",
+        "art": "calm",
+        "primary": "#2E5E4E",
+        "accent": "#F6F4EE",
+        "altText": "Nefes çalışması için dalga çizgileri",
+        "allowedChannels": [
+          "App",
+          "Website",
+          "Instagram",
+          "Facebook",
+          "WhatsApp"
+        ]
+      },
+      {
+        "key": "gea-gorsel",
+        "art": "event",
+        "primary": "#B8461B",
+        "accent": "#1B1B1F",
+        "altText": "GEA eğitimi için soyut desen",
+        "creator": "GEA gönüllü ekibi (demo)",
+        "licence": "WrittenPermission",
+        "licenceDetail": "Yalnızca web ve Facebook için yazılı izin (demo)",
+        "evidenceReference": "DEMO-IZIN-001",
+        "reviewInDays": 180,
+        "allowedChannels": [
+          "App",
+          "Website",
+          "Facebook"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "key": "gunun-sozu",
+        "kind": "DailyQuote",
+        "title": "Günün sözü",
+        "language": "tr",
+        "category": "felsefe",
+        "quote": "Soru sormayı bırakmayan, yolunu kaybetmez.",
+        "quoteAuthor": "Ada Demir (kurgusal düşünür)",
+        "body": "Ada Demir bu demo için yaratılmış kurgusal bir karakterdir. Bu haftaki sohbetimizin konusu merak: bugün kendinize hangi soruyu soracaksınız?",
+        "sourceCredit": "ComMP demo metni (kendi metnimiz)",
+        "image": "ada-portre",
+        "channels": [
+          "App",
+          "Website",
+          "Instagram",
+          "Facebook",
+          "WhatsApp"
+        ],
+        "published": true,
+        "createdBy": "zeynep"
+      },
+      {
+        "key": "seminer-duyuru",
+        "kind": "EventPromo",
+        "title": "Açık felsefe semineri",
+        "language": "tr",
+        "category": "etkinlik",
+        "event": "seminer",
+        "body": "Herkese açık seminerimizde 'iyi yaşam' sorusunu birlikte düşünüyoruz. Ön bilgi gerekmez.",
+        "ctaLabel": "Katılım isteği gönder",
+        "ctaUrl": "/",
+        "image": "seminer-gorsel",
+        "channels": [
+          "App",
+          "Website",
+          "Instagram",
+          "Facebook"
+        ],
+        "published": true,
+        "createdBy": "zeynep"
+      },
+      {
+        "key": "nefes",
+        "kind": "Prompt",
+        "title": "Günün pratiği: 3 dakikalık nefes",
+        "language": "tr",
+        "category": "iyi oluş",
+        "body": "Rahat bir yerde oturun. Dört sayarak nefes alın, dört sayarak verin. Üç dakika boyunca yalnızca nefesinizi izleyin.",
+        "image": "nefes-gorsel",
+        "channels": [
+          "App",
+          "Website",
+          "WhatsApp"
+        ],
+        "published": true,
+        "createdBy": "zeynep"
+      },
+      {
+        "key": "gea-egitim",
+        "kind": "Article",
+        "subOrganization": "gea",
+        "title": "GEA gönüllü temel eğitimi",
+        "language": "tr",
+        "category": "gönüllülük",
+        "body": "Arama kurtarma gönüllülüğüne ilk adım: temel eğitim programımız yeni dönemde başlıyor.",
+        "image": "gea-gorsel",
+        "channels": [
+          "App",
+          "Website",
+          "Facebook",
+          "Instagram"
+        ],
+        "published": false,
+        "createdBy": "zeynep"
+      }
+    ]
   }
 }

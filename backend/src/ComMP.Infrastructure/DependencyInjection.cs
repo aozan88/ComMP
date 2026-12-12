@@ -1,7 +1,11 @@
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using ComMP.Application.Common;
 using ComMP.Application.IdentityAccess;
 using ComMP.Application.Finance;
 using ComMP.Infrastructure.IdentityAccess;
+using ComMP.Application.Content;
+using ComMP.Infrastructure.Media;
 using ComMP.Infrastructure.Payments;
 using ComMP.Infrastructure.Persistence;
 using ComMP.Infrastructure.Platform;
@@ -71,6 +75,16 @@ public static class DependencyInjection
         services.AddSingleton<SimulatedPaymentProvider>();
         services.AddSingleton<IPaymentProvider>(sp => sp.GetRequiredService<SimulatedPaymentProvider>());
         services.AddSingleton<ISimulatorSigner>(sp => sp.GetRequiredService<SimulatedPaymentProvider>());
+
+        // Media (D-11): local disk until the S3-compatible adapter exists; one folder per product.
+        services.AddOptions<StorageOptions>()
+            .Bind(configuration.GetSection(StorageOptions.SectionName))
+            .Validate(o => o.Provider == "local", "Storage:Provider: only 'local' exists in Demo-1.")
+            .Validate(o => !string.IsNullOrWhiteSpace(o.LocalRoot), "Storage:LocalRoot is required.")
+            .ValidateOnStart();
+        services.AddSingleton<IObjectStorage>(sp => new LocalObjectStorage(sp.GetRequiredService<IOptions<StorageOptions>>(),
+            sp.GetService<IHostEnvironment>()?.ContentRootPath ?? Directory.GetCurrentDirectory()));
+        services.AddSingleton<IImageProcessor, SkiaImageProcessor>();
 
         services.AddHealthChecks()
             .AddCheck<ProductDatabaseHealthCheck>("database", HealthStatus.Unhealthy, [ReadyTag]);

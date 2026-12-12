@@ -52,7 +52,7 @@ try
 
     var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
     builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
-        policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()
+        policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials().WithExposedHeaders("Content-Disposition")
             .WithExposedHeaders(CorrelationIdMiddleware.HeaderName)));
 
     var app = builder.Build();
@@ -99,6 +99,7 @@ try
     app.MapPeopleEndpoints();
     app.MapEventsEndpoints();
     app.MapFinanceEndpoints();
+    app.MapContentEndpoints();
 
     await app.RunAsync().ConfigureAwait(false);
     return 0;

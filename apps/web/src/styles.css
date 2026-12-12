@@ -89,3 +89,30 @@ td.actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 .content:has(.finance) { max-width: 72rem; }
 .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1rem 0; }
 td.num, th.num { text-align: right; white-space: nowrap; }
+
+/* Content (slice F): branding follows the publishing unit (D-17) */
+.content-card { --unit-primary: var(--color-primary); --unit-on-primary: var(--color-onPrimary); --unit-accent: var(--color-accent);
+  background: var(--color-surface); border-radius: var(--radius); overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-top: 4px solid var(--unit-accent); }
+.content-card .unit-bar { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0.75rem; background: var(--unit-primary); color: var(--unit-on-primary); font-weight: 600; }
+.content-card img { display: block; width: 100%; object-fit: cover; }
+.content-card img.cover { aspect-ratio: 16 / 9; }
+.content-card img.portrait { aspect-ratio: 4 / 3; }
+.content-card .content-body { padding: 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.content-card h3 { margin: 0; font-size: 1.05rem; color: var(--unit-primary); }
+.content-card blockquote { margin: 0; font-size: 1.2rem; color: var(--unit-primary); }
+.content-card blockquote p { margin: 0; font-style: italic; }
+.content-card blockquote footer { font-size: 0.9rem; margin-top: 0.25rem; color: var(--color-muted); }
+.content-card a.cta { background: var(--unit-primary); color: var(--unit-on-primary); padding: 0.35rem 0.8rem; border-radius: calc(var(--radius) / 2); text-decoration: none; }
+.feed { margin: 1rem 0 2rem; }
+.feed .today { max-width: 28rem; margin-bottom: 1rem; }
+.content:has(.feed), .content:has(.content-editor) { max-width: 72rem; }
+.narrow-wide { max-width: 40rem; margin: 0 auto; }
+.content-editor { display: grid; grid-template-columns: minmax(20rem, 1fr) minmax(20rem, 1fr); gap: 1.5rem; align-items: start; }
+.previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
+.social { background: #fff; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; font-size: 0.85rem; }
+.social header { padding: 0.4rem 0.6rem; font-weight: 600; display: flex; justify-content: space-between; }
+.social img { width: 100%; display: block; }
+.social .caption { padding: 0.5rem 0.6rem; white-space: pre-wrap; }
+.social.whatsapp { background: #e7ffdb; }
+.chip-row { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.warn { color: var(--color-danger); font-size: 0.85rem; }

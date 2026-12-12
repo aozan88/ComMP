@@ -80,16 +80,16 @@ Mapping to the agreed demos (`DISCUSSION.md` D-14, D-23): **Demo-1** = Milestone
 
 ## Milestone 5 — Content and public experience
 
-- [ ] Public/Guest home.
-- [ ] Canonical content entity with publishing unit (AF/GEA branding, D-17).
-- [ ] Media upload and storage adapter with upload security and provenance fields (D-11, D-26).
-- [ ] Daily quote/person template with image, quote, context and attribution.
-- [ ] Content editor and preview.
-- [ ] In-app feed.
-- [ ] Public website output/API.
-- [ ] Channel variant model.
-- [ ] Copy/download manual publishing package.
-- [ ] Publishing history and status.
+- [x] Public/Guest home.
+- [x] Canonical content entity with publishing unit (AF/GEA branding, D-17).
+- [x] Media upload and storage adapter with upload security and provenance fields (D-11, D-26). *(Local disk adapter; S3/R2 adapter with staging.)*
+- [x] Daily quote/person template with image, quote, context and attribution.
+- [x] Content editor and preview.
+- [x] In-app feed.
+- [x] Public website output/API.
+- [x] Channel variant model.
+- [x] Copy/download manual publishing package.
+- [x] Publishing history and status.
 
 **Gate:** one content item appears in app and public web; editor can prepare Instagram/Facebook assets without rewriting from scratch.
 

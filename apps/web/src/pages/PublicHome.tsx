@@ -1,5 +1,6 @@
 import { theme } from '../env';
 import { StatusCard } from '../StatusCard';
+import { ContentFeed } from './content/ContentFeed';
 import { EventCards } from './events/EventCards';
 
 export function PublicHome() {
@@ -9,6 +10,7 @@ export function PublicHome() {
         <h1>{theme.displayName}</h1>
         <p>{theme.tagline}</p>
       </section>
+      <ContentFeed />
       <EventCards />
       <StatusCard />
     </>

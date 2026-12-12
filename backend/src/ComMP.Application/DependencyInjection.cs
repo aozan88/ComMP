@@ -1,4 +1,5 @@
 using ComMP.Application.Audit;
+using ComMP.Application.Content;
 using ComMP.Application.Courses;
 using ComMP.Application.Events;
 using ComMP.Application.Finance;
@@ -34,6 +35,9 @@ public static class DependencyInjection
         services.AddScoped<FinanceService>();
         services.AddScoped<PaymentWebhookProcessor>();
         services.AddScoped<SimulatorDriver>();
+        services.AddScoped<MediaService>();
+        services.AddScoped<ContentService>();
+        services.AddOptions<ContentOptions>().BindConfiguration(ContentOptions.SectionName);
         services.AddOptions<FollowUpOptions>().BindConfiguration(FollowUpOptions.SectionName);
 
         return services;

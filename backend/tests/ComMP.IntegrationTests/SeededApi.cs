@@ -46,11 +46,34 @@ public abstract class SeededApi : IAsyncLifetime
     /// <summary>Marks an obligation created by a test; it and its payments are deleted at the end.</summary>
     public void TrackObligation(Guid obligationId) => _obligations.Add(obligationId);
 
+    private readonly System.Collections.Concurrent.ConcurrentBag<Guid> _content = [];
+    private readonly System.Collections.Concurrent.ConcurrentBag<Guid> _media = [];
+
+    /// <summary>Marks a content item created by a test; it, its variants and history are deleted at the end.</summary>
+    public void TrackContent(Guid contentId) => _content.Add(contentId);
+
+    /// <summary>Marks an uploaded image; the row and its stored files are deleted at the end.</summary>
+    public void TrackMedia(Guid assetId) => _media.Add(assetId);
+
     public async ValueTask DisposeAsync()
     {
         using (var cleanup = Factory.Services.CreateScope())
         {
             var db = cleanup.ServiceProvider.GetRequiredService<CommpDbContext>();
+            var content = _content.ToList();
+            await db.ContentItems.Where(c => content.Contains(c.Id)).ExecuteDeleteAsync();
+            var media = _media.ToList();
+            var storage = cleanup.ServiceProvider.GetRequiredService<ComMP.Application.Content.IObjectStorage>();
+            foreach (var key in await db.MediaAssets.Where(m => media.Contains(m.Id)).Select(m => m.StorageKey).ToListAsync())
+            {
+                await storage.DeleteAsync($"media/original/{key}", CancellationToken.None);
+                foreach (var r in ComMP.Application.Content.MediaService.Renditions)
+                {
+                    await storage.DeleteAsync($"media/public/{key}-{r}.jpg", CancellationToken.None);
+                }
+            }
+
+            await db.MediaAssets.Where(m => media.Contains(m.Id)).ExecuteDeleteAsync();
             var events = _events.ToList();
             var guests = await db.EventRegistrations.Where(r => events.Contains(r.EventId))
                 .Join(db.People.Where(p => p.Source != null && p.Source.StartsWith("event:")), r => r.PersonId, p => p.Id, (r, p) => p.Id)
