@@ -468,3 +468,12 @@ Small choices made while building the skeleton; none changes a baseline decision
 - **Permissions.** `Content.Edit` to write and prepare, `Content.Publish` to publish, archive and mark as posted, both at the item's organization/sub-organization scope. A relationship never grants either (MVP_SCOPE §7 step 5, tested with Ayşe: AF Member + GEA Volunteer).
 - **Demo images** are drawn at seed time (abstract shapes, no photos, no likeness of a real person); the quoted "people" are fictional and labelled so.
 - **Deferred:** approval queue and editorial calendar, scheduled publishing jobs (the window is honoured on read), YouTube metadata, platform-accurate previews beyond the basic layouts (Demo-2), direct publishing adapters (Phase 3).
+
+### D-35 · TECH · DECIDED — Hosted demo deployment (Demo-1)
+
+- **One stack per product, on that product's own server** (O-1, ADR-001): PostgreSQL, API, media volume, HTTPS certificate and secrets are never shared. `deploy/compose.yml` runs one product, chosen by its env file; `deploy/new-env.sh` writes fresh random secrets on the server (git-ignored).
+- **Same origin for web and API.** Caddy serves the web build and proxies `/api`, `/health`, `/openapi` to the API, so CORS stays narrow and the refresh cookie stays `Secure` + `SameSite=Strict`. That origin is also the mobile build's API URL, `Payments:PublicBaseUrl` and `Content:PublicSiteUrl`. HTTPS from Let's Encrypt (Caddy).
+- **Environment `Demo`**: not Development (no `dev-` keys, no `/api/dev/otp`) and not Production (the DEMO ONLY payment simulator and the synthetic seed stay allowed). Media on a local volume until the R2 adapter (D-11).
+- **Roles.** Migrations run as the owner role (`migrate` job); the API connects as the runtime role. Only the web container is exposed; the API trusts forwarded headers because only Caddy reaches it.
+- **Provider** is the owner's choice (small VM per product recommended). Synthetic data only until the Phase 2 hosting review (D-25).
+

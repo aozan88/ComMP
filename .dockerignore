@@ -1,0 +1,17 @@
+# Build context for deploy/*.Dockerfile: source only, never local state or secrets.
+.git
+**/node_modules
+**/bin
+**/obj
+**/dist
+**/.vite
+**/TestResults
+.data
+**/.env
+**/.env.local
+**/*.local.json
+deploy/*.env
+docs
+apps/mobile/android
+apps/mobile/ios
+apps/mobile/.expo
