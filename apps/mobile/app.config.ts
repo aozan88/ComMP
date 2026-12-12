@@ -23,7 +23,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: { bundleIdentifier: `org.commp.${product.key}` },
   // Development builds are debug builds, which allow plain HTTP to the local API.
   android: { package: `org.commp.${product.key}` },
-  plugins: ['expo-router'],
+  plugins: ['expo-router', 'expo-secure-store'],
   extra: {
     product: product.key,
     apiUrl: process.env.COMMP_API_URL ?? defaultApiUrl,
