@@ -1,0 +1,15 @@
+{
+  "name": "commp",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "generate:api": "pnpm --filter @commp/api-client generate",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "build:web": "pnpm --filter web build"
+  }
+}

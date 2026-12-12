@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['phase-*', 'demo-*']
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: '1'
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    # One PostgreSQL instance per product, on the same ports as local development (O-1, D-12).
+    services:
+      postgres-af:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci_postgres_af
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+      postgres-budox:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci_postgres_budox
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+      - name: Create product roles and databases
+        run: |
+          PGPASSWORD=ci_postgres_af    psql -h localhost -p 5432 -U postgres -v ON_ERROR_STOP=1 -f deployments/af/compose/init.sql
+          PGPASSWORD=ci_postgres_budox psql -h localhost -p 5433 -U postgres -v ON_ERROR_STOP=1 -f deployments/budox/compose/init.sql
+      - name: Build
+        working-directory: backend
+        run: dotnet build --configuration Release
+      - name: Test (unit, architecture, integration incl. OpenAPI contract)
+        working-directory: backend
+        run: dotnet test --configuration Release --no-build
+      - name: Migrate both products with the API's migrate command
+        working-directory: backend
+        run: |
+          COMMP_PRODUCT=af    ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/ComMP.Api --configuration Release --no-build --no-launch-profile -- migrate
+          COMMP_PRODUCT=budox ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/ComMP.Api --configuration Release --no-build --no-launch-profile -- migrate
+
+  frontend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generated API client is up to date
+        run: |
+          pnpm generate:api
+          git diff --exit-code packages/api-client
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - name: Build web for both products
+        run: pnpm build:web
+      - name: Bundle the mobile app for Android (AF and Budox)
+        working-directory: apps/mobile
+        env:
+          EXPO_OFFLINE: '1'
+        run: |
+          COMMP_PRODUCT=af    npx expo export --platform android --output-dir dist/af --clear
+          COMMP_PRODUCT=budox npx expo export --platform android --output-dir dist/budox --clear

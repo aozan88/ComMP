@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: var(--color-primary);
+  color: var(--color-onPrimary);
+}
+.topbar nav { display: flex; gap: 1rem; }
+.topbar a { color: var(--color-onPrimary); text-decoration: none; opacity: 0.8; }
+.topbar a.active { opacity: 1; border-bottom: 2px solid var(--color-accent); }
+.content { max-width: 48rem; margin: 0 auto; padding: 1.5rem; }
+.hero h1 { color: var(--color-primary); margin-bottom: 0.25rem; }
+.muted, .hero p { color: var(--color-muted); }
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-top: 1.5rem;
+  border-left: 6px solid var(--color-muted);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+.card.ok { border-left-color: var(--color-success); }
+.card.bad { border-left-color: var(--color-danger); }
+.card h2 { margin-top: 0; font-size: 1.1rem; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0; }
+dt { color: var(--color-muted); }
+dd { margin: 0; }

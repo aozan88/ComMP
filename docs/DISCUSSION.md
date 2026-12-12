@@ -395,5 +395,23 @@ Two axes, never mixed:
 | D-25 | ADDRESSED by O-1; legal review is a Phase 2 gate | AF/Budox real data |
 | D-26 | Content rule | — |
 | D-27 | Phase 2 gate | Real-data import |
+| D-29 | DECIDED (Phase 0) | — |
 
 No PRODUCT item is open for Demo-1. Next step: Phase 0 skeleton, then stop at the `phase-0` gate (D-28).
+
+---
+
+## Phase 0 implementation notes — 12 December 2026
+
+### D-29 · TECH · DECIDED — How the product/database boundary is enforced in code
+
+Small choices made while building the skeleton; none changes a baseline decision.
+
+- **Product selection.** The API reads `COMMP_PRODUCT=af|budox` and loads only `deployments/<product>/appsettings/*.json`. Startup fails if the loaded file names a different product key. The launch profiles `af` and `budox` set the variable.
+- **Database ownership marker.** The first migration creates `commp.product_instance`. The migrator writes the configured `ProductId` into it once and refuses to run against a database claimed by the other product; `/health/ready` and `/api/system/status` report `ProductMismatch` (not ready) if the runtime connection reaches the wrong database. Integration tests cover both cases.
+- **Runtime grants.** The brief says the first migration grants the runtime role its privileges. Role names differ per product (`commp_af_app`, `commp_budox_app`) while migrations are shared code, so the grants (`USAGE` on the schema, data privileges on tables and sequences, `ALTER DEFAULT PRIVILEGES`) are applied by the migrator after every migration run, for the role in `Database:RuntimeRole`. The runtime role gets no access to the migrations history table. Tests check that it cannot create or drop tables or create databases.
+- **Migrations run through the API binary** (`dotnet run --project backend/src/ComMP.Api --launch-profile af -- migrate`) with the owner-role connection `ConnectionStrings:Migrations`; the API itself never migrates at startup. `dotnet ef` is used only to add migrations.
+- **API contract.** `packages/api-client/openapi.json` is checked against the running API by an integration test; the TypeScript schema is generated from it and CI fails on drift.
+- **Branding** lives in `packages/ui-tokens` (D-05); `deployments/<product>/branding` is not created until real assets exist.
+- **Local development connection strings** with throwaway passwords sit in `deployments/<product>/appsettings/appsettings.Development.json` so a clean clone runs without extra steps. The base `appsettings.json` of each product holds no connection string; a test checks this.
+
