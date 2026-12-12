@@ -36,6 +36,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   extra: {
     product: product.key,
     apiUrl,
+    // Preview (demo) builds link to the hosted demo's key-protected code inbox page.
+    // Only the link: the key is typed into that web page, never stored in the app.
+    demoInbox: profile.startsWith('preview'),
     // One EAS project per product (D-16); set EAS_PROJECT_ID for the product being built.
     ...(process.env.EAS_PROJECT_ID ? { eas: { projectId: process.env.EAS_PROJECT_ID } } : {}),
   },

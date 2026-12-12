@@ -35,6 +35,31 @@ Strings: Turkish for AF, German for Budox (`src/i18n.ts`). Times are shown in th
 
 On the device, a checkout link that points at `localhost` is moved onto the API address the phone uses, but only in development builds. That way the DEMO ONLY checkout page opens on the phone without changing `Payments:PublicBaseUrl`.
 
+## Builds for testers (EAS, two apps)
+
+There is one EAS project and one APK per product (D-16, O-1). The profiles are in `eas.json`:
+
+| Profile | What it is | API |
+|---|---|---|
+| `development-af` / `development-budox` | Dev client for `npx expo start --dev-client`; has the "fetch dev code" button | PC on the LAN (`COMMP_API_URL`) |
+| `preview-af` / `preview-budox` | Installable release APK for testers | Hosted demo origin, `https` only |
+
+A preview profile refuses to build until its `env.COMMP_API_URL` in `eas.json` is the product's hosted `https://` origin. Preview builds have no dev OTP button, because the hosted API runs as `Demo` without `/api/dev/otp` (D-06). Instead, the sign-in screen links to `<origin>/demo/inbox`. Testers enter the demo key on that page; the key is never part of the app.
+
+One-time setup (owner):
+
+1. On expo.dev, create the projects `commp-af` and `commp-budox`. Put each project ID into the matching profiles' `env.EAS_PROJECT_ID` in `eas.json`.
+2. Create the Android signing key once per app from your PC. `--non-interactive` (CI) cannot create one:
+   ```powershell
+   cd apps/mobile
+   npx eas-cli@latest login
+   npx eas-cli@latest build -p android --profile preview-af      # answer "Generate a new Android Keystore": yes
+   npx eas-cli@latest build -p android --profile preview-budox
+   ```
+3. Add an Expo access token as the GitHub Actions secret `EXPO_TOKEN`.
+
+After that, use GitHub → Actions → **EAS build (Android)** → Run workflow, and choose `both`, `af` or `budox` and the profile. The APK links appear on expo.dev when the builds finish. Raise `COMMP_VERSION_CODE` in the profile env for each build you want to install over an older one.
+
 ## Android demo path (MVP_SCOPE §7)
 
 1. **Home, as a guest:** the daily quote card, then the seminar promo.

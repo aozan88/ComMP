@@ -30,7 +30,8 @@
         "buildType": "apk"
       },
       "env": {
-        "COMMP_PRODUCT": "af"
+        "COMMP_PRODUCT": "af",
+        "COMMP_VERSION_CODE": "1"
       }
     },
     "preview-budox": {
@@ -39,7 +40,8 @@
         "buildType": "apk"
       },
       "env": {
-        "COMMP_PRODUCT": "budox"
+        "COMMP_PRODUCT": "budox",
+        "COMMP_VERSION_CODE": "1"
       }
     }
   }

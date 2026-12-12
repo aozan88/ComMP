@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { AuthError } from '../src/auth/authApi';
 import { useAuth } from '../src/auth/AuthProvider';
-import { demoTools, t } from '../src/product';
+import * as WebBrowser from 'expo-web-browser';
+import { demoInboxUrl, demoTools, t } from '../src/product';
 import { Button, Card, ErrorText, Field, Muted, Screen } from '../src/ui';
 
 type Step = { kind: 'contact' } | { kind: 'code'; contact: string };
@@ -94,6 +95,9 @@ export default function SignIn() {
                 variant="secondary"
                 onPress={() => void devCode(step.contact).then((value) => value && setCode(value))}
               />
+            )}
+            {demoInboxUrl && (
+              <Button label={t('auth.demoInbox')} variant="secondary" onPress={() => void WebBrowser.openBrowserAsync(demoInboxUrl!)} />
             )}
             <Button
               label={t('auth.changeContact')}
