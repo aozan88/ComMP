@@ -73,6 +73,8 @@ Local connection strings and auth keys (throwaway values, local only) are in `de
 
 ### Mobile (Android)
 
+What the app does, the Android demo path and its checks: [`apps/mobile/README.md`](apps/mobile/README.md).
+
 ```powershell
 cd apps/mobile
 $env:COMMP_PRODUCT="af"                           # or budox
