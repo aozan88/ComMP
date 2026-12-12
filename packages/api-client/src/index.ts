@@ -39,6 +39,20 @@ export type PaymentAttempt = Schemas['PaymentAttemptDto'];
 export type WebhookDelivery = Schemas['WebhookDeliveryDto'];
 export type FinanceSummaryRow = Schemas['FinanceSummaryRow'];
 export type PaymentSummaryLine = Schemas['PaymentSummaryLine'];
+export type PublishingUnit = Schemas['PublishingUnitDto'];
+export type PublicContent = Schemas['PublicContentDto'];
+export type ContentSummary = Schemas['ContentSummaryDto'];
+export type ContentDetail = Schemas['ContentDetailDto'];
+export type ChannelVariant = Schemas['VariantDto'];
+export type MediaAsset = Schemas['MediaAssetDto'];
+export type SaveContentRequest = Schemas['SaveContentRequest'];
+
+/** Content (slice F). App and Website are native; the others are posted by hand from a package (no WhatsApp Status API). */
+export const contentKinds = ['DailyQuote', 'EventPromo', 'Prompt', 'Article'] as const;
+export const contentChannels = ['App', 'Website', 'Instagram', 'Facebook', 'WhatsApp'] as const;
+export const nativeChannels = ['App', 'Website'] as const;
+export const licenceBases = ['OwnWork', 'WrittenPermission', 'PublicDomain', 'CreativeCommons', 'Licensed'] as const;
+export const aspectRatios = ['Square', 'Portrait', 'Landscape'] as const;
 
 /** Staff-recorded payment methods. Online payments are confirmed only by the provider webhook (D-09). */
 export const manualPaymentMethods = ['Cash', 'Pos', 'BankTransfer'] as const;

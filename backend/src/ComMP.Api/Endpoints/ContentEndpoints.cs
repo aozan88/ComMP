@@ -24,7 +24,7 @@ internal static class ContentEndpoints
                 http.Response.Headers.CacheControl = "private, max-age=300";
                 return TypedResults.File(bytes, "image/jpeg");
             })
-            .WithTags("Content").WithName("GetMedia")
+            .WithTags("Content").WithName("GetMedia").Produces(StatusCodes.Status200OK, contentType: "image/jpeg")
             .WithSummary("A metadata-free rendition (public, square, portrait, landscape). Public only for live items; otherwise Content.Edit.")
             .ProducesProblem(StatusCodes.Status404NotFound);
 
@@ -61,7 +61,7 @@ internal static class ContentEndpoints
                     var (name, zip) = await s.PackageAsync(contentId, channel, ct).ConfigureAwait(false);
                     return TypedResults.File(zip, "application/zip", name);
                 })
-            .WithName("DownloadPublishPackage").WithSummary("Manual publishing package: caption, cropped image and posting steps (zip).")
+            .WithName("DownloadPublishPackage").Produces(StatusCodes.Status200OK, contentType: "application/zip").WithSummary("Manual publishing package: caption, cropped image and posting steps (zip).")
             .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status404NotFound);
         m.MapPost("/content/{contentId:guid}/variants/{channel}/published", async (Guid contentId, string channel, MarkPublishedRequest body,
                     ContentService s, CancellationToken ct) => TypedResults.Ok(await s.MarkPublishedAsync(contentId, channel, body, ct).ConfigureAwait(false)))
@@ -89,6 +89,7 @@ internal static class ContentEndpoints
                 })
             .DisableAntiforgery() // bearer-token API: no cookies are read here
             .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(MediaService.MaxUploadBytes + (64 * 1024)))
+            .Accepts<IFormFile>("multipart/form-data").Produces<MediaAssetDto>()
             .WithName("UploadMedia")
             .WithSummary("multipart/form-data: file, altText, creator, licence, licenceDetail, allowedChannels (comma-separated), reviewOn, evidenceReference.")
             .ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status403Forbidden);

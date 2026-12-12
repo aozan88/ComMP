@@ -1550,6 +1550,8 @@ export interface components {
         GuestEventRequestAccepted: {
             message: string;
         };
+        /** Format: binary */
+        IFormFile: string;
         InviteRequest: {
             /** Format: uuid */
             personId: string;
@@ -2221,6 +2223,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -5145,6 +5154,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Bad Request */
             400: {
                 headers: {
@@ -5246,7 +5262,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["IFormFile"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

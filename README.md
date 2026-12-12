@@ -67,6 +67,8 @@ Events and courses: the home page lists the events the visitor may see (guests c
 
 Finance (`/admin/finance`, Can in AF or Paul in Budox): summary per purpose and currency, obligations with cash/POS/bank transfer records and refunds, dues plans with their legal recipient, and the webhook log with a replay button. Ayşe (AF) and Mert (Budox) see their own payments on `/admin` and can pay one online through the **DEMO ONLY** payment simulator: the checkout page opens in a new tab and the payment counts only after its signed webhook arrives. Deniz (Owner) sees the payment summary on a person card. Export: the CSV button on the finance page.
 
+Content: the home page shows the daily quote and the published feed; each item has a public page at `/c/<id>`. Editors (Zeynep in AF; Anna, OrgAdmin, in Budox) use `/admin/content`: write one item, preview it, press "prepare channel variants" for Instagram/Facebook/WhatsApp, download the posting package, publish, then mark the channel as posted. Ayşe (AF Member + GEA Volunteer, no Editor role) gets a refusal. Demo images are drawn by the seeder; uploaded and seeded media live under `.data/<product>/` (git-ignored).
+
 Local connection strings and auth keys (throwaway values, local only) are in `deployments/<product>/appsettings/appsettings.Development.json`. Staging and production pass `ConnectionStrings__Default` (runtime role), `ConnectionStrings__Migrations` (owner role), `Auth__SigningKey` and `Auth__HashKey` as environment variables or `dotnet user-secrets`; the API refuses to start outside Development with the `dev-` keys. Never commit real credentials.
 
 ### Mobile (Android)

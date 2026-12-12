@@ -8,6 +8,9 @@ import { AccessAdmin } from './pages/admin/AccessAdmin';
 import { AuditLog } from './pages/admin/AuditLog';
 import { RequireSession } from './pages/admin/RequireSession';
 import { Login } from './pages/Login';
+import { ContentEditor } from './pages/content/ContentEditor';
+import { ContentList } from './pages/content/ContentList';
+import { ContentPage } from './pages/content/ContentPage';
 import { Courses } from './pages/events/Courses';
 import { ManageEvents } from './pages/events/ManageEvents';
 import { Finance } from './pages/finance/Finance';
@@ -33,6 +36,7 @@ createRoot(document.getElementById('root')!).render(
           <Route element={<Layout />}>
             <Route index element={<PublicHome />} />
             <Route path="login" element={<Login />} />
+            <Route path="c/:contentId" element={<ContentPage />} />
             <Route
               path="admin"
               element={
@@ -78,6 +82,22 @@ createRoot(document.getElementById('root')!).render(
               element={
                 <RequireSession>
                   <Courses />
+                </RequireSession>
+              }
+            />
+            <Route
+              path="admin/content"
+              element={
+                <RequireSession>
+                  <ContentList />
+                </RequireSession>
+              }
+            />
+            <Route
+              path="admin/content/:contentId"
+              element={
+                <RequireSession>
+                  <ContentEditor />
                 </RequireSession>
               }
             />
