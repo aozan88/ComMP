@@ -149,6 +149,46 @@
         }
       }
     },
+    "/api/media/{assetId}/{rendition}": {
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "A metadata-free rendition (public, square, portrait, landscape). Public only for live items; otherwise Content.Edit.",
+        "operationId": "GetMedia",
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "rendition",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/system/status": {
       "get": {
         "tags": [
@@ -3418,6 +3458,753 @@
           }
         }
       }
+    },
+    "/api/content/units": {
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "Publishing units (organization and sub-organizations) with their branding (D-17).",
+        "operationId": "ListPublishingUnits",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublishingUnitDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/content/feed": {
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "Published items for the app (channel=App) or the website (channel=Website). Newest first.",
+        "operationId": "ContentFeed",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicContentDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/content/{contentId}": {
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "One published item (public website page).",
+        "operationId": "GetPublicContent",
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicContentDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/manage/content": {
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "operationId": "ListManagedContent",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContentSummaryDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "Create a canonical item (draft). Needs Content.Edit for its publishing unit.",
+        "operationId": "CreateContent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveContentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/manage/content/{contentId}": {
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "operationId": "GetManagedContent",
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDetailDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Content"
+        ],
+        "operationId": "UpdateContent",
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveContentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/manage/content/{contentId}/publish": {
+      "post": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "Publish to the app and website. Refused (400 rights) when the image rights do not allow a channel.",
+        "operationId": "PublishContent",
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/manage/content/{contentId}/archive": {
+      "post": {
+        "tags": [
+          "Content"
+        ],
+        "operationId": "ArchiveContent",
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDetailDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/manage/content/{contentId}/variants/prepare": {
+      "post": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "Create or refresh the Instagram/Facebook/WhatsApp variants from the canonical item. Hand edits are kept.",
+        "operationId": "PrepareVariants",
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDetailDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/manage/content/{contentId}/variants/{channel}": {
+      "put": {
+        "tags": [
+          "Content"
+        ],
+        "operationId": "SaveVariant",
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveVariantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/manage/content/{contentId}/variants/{channel}/package": {
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "Manual publishing package: caption, cropped image and posting steps (zip).",
+        "operationId": "DownloadPublishPackage",
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/manage/content/{contentId}/variants/{channel}/published": {
+      "post": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "Record that the item was posted by hand on this channel.",
+        "operationId": "MarkVariantPublished",
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkPublishedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/manage/media": {
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "operationId": "ListMedia",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MediaAssetDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "multipart/form-data: file, altText, creator, licence, licenceDetail, allowedChannels (comma-separated), reviewOn, evidenceReference.",
+        "operationId": "UploadMedia",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/manage/media/{assetId}/rights": {
+      "put": {
+        "tags": [
+          "Content"
+        ],
+        "operationId": "UpdateMediaRights",
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveMediaRightsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3644,6 +4431,233 @@
           },
           "isPrimary": {
             "type": "boolean"
+          }
+        }
+      },
+      "ContentCapabilitiesDto": {
+        "required": [
+          "canEdit",
+          "canPublish"
+        ],
+        "type": "object",
+        "properties": {
+          "canEdit": {
+            "type": "boolean"
+          },
+          "canPublish": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ContentDetailDto": {
+        "required": [
+          "id",
+          "kind",
+          "unit",
+          "title",
+          "body",
+          "language",
+          "category",
+          "quote",
+          "quoteAuthor",
+          "sourceCredit",
+          "textLicence",
+          "ctaLabel",
+          "ctaUrl",
+          "eventId",
+          "eventTitle",
+          "image",
+          "channels",
+          "publishFromUtc",
+          "publishUntilUtc",
+          "status",
+          "publishedAtUtc",
+          "publicUrl",
+          "variants",
+          "history",
+          "capabilities"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PublishingUnitDto"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "category": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quoteAuthor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceCredit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "textLicence": {
+            "type": "string"
+          },
+          "ctaLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ctaUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "eventId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "eventTitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "image": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MediaAssetDto"
+              }
+            ]
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "publishFromUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "publishUntilUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          },
+          "publishedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "publicUrl": {
+            "type": "string"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VariantDto"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicationDto"
+            }
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ContentCapabilitiesDto"
+          }
+        }
+      },
+      "ContentSummaryDto": {
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "status",
+          "unit",
+          "channels",
+          "updatedAtUtc",
+          "publishedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PublishingUnitDto"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },
@@ -4545,6 +5559,100 @@
           }
         }
       },
+      "MarkPublishedRequest": {
+        "required": [
+          "externalUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "externalUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MediaAssetDto": {
+        "required": [
+          "id",
+          "altText",
+          "width",
+          "height",
+          "creator",
+          "licence",
+          "licenceDetail",
+          "allowedChannels",
+          "reviewOn",
+          "evidenceReference",
+          "uploadedAtUtc",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "altText": {
+            "type": "string"
+          },
+          "width": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "height": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "creator": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "licenceDetail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "allowedChannels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reviewOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "evidenceReference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "uploadedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
       "MeDto": {
         "required": [
           "personId",
@@ -5331,6 +6439,213 @@
           }
         }
       },
+      "PublicationDto": {
+        "required": [
+          "channel",
+          "method",
+          "publishedAtUtc",
+          "publishedByName",
+          "externalUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "publishedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "externalUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PublicContentDto": {
+        "required": [
+          "id",
+          "kind",
+          "unit",
+          "title",
+          "body",
+          "language",
+          "category",
+          "quote",
+          "quoteAuthor",
+          "sourceCredit",
+          "ctaLabel",
+          "ctaUrl",
+          "eventId",
+          "image",
+          "publishedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PublishingUnitDto"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "category": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quoteAuthor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceCredit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ctaLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ctaUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "eventId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "image": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PublicImageDto"
+              }
+            ]
+          },
+          "publishedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PublicImageDto": {
+        "required": [
+          "url",
+          "altText",
+          "credit",
+          "width",
+          "height"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "altText": {
+            "type": "string"
+          },
+          "credit": {
+            "type": "string"
+          },
+          "width": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "height": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "PublishingUnitDto": {
+        "required": [
+          "key",
+          "name",
+          "subOrganizationId",
+          "primary",
+          "onPrimary",
+          "accent"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "subOrganizationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "primary": {
+            "type": "string"
+          },
+          "onPrimary": {
+            "type": "string"
+          },
+          "accent": {
+            "type": "string"
+          }
+        }
+      },
       "PurposeDto": {
         "required": [
           "id",
@@ -5628,6 +6943,125 @@
           }
         }
       },
+      "SaveContentRequest": {
+        "required": [
+          "kind",
+          "subOrganizationId",
+          "title",
+          "body",
+          "language",
+          "category",
+          "quote",
+          "quoteAuthor",
+          "sourceCredit",
+          "textLicence",
+          "ctaLabel",
+          "ctaUrl",
+          "eventId",
+          "imageAssetId",
+          "channels",
+          "publishFromUtc",
+          "publishUntilUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "subOrganizationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "category": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quote": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quoteAuthor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceCredit": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "textLicence": {
+            "type": "string"
+          },
+          "ctaLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ctaUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "eventId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "imageAssetId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "publishFromUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "publishUntilUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "SaveCourseRequest": {
         "required": [
           "title",
@@ -5836,6 +7270,76 @@
           },
           "publish": {
             "type": "boolean"
+          }
+        }
+      },
+      "SaveMediaRightsRequest": {
+        "required": [
+          "altText",
+          "creator",
+          "licence",
+          "licenceDetail",
+          "allowedChannels",
+          "reviewOn",
+          "evidenceReference"
+        ],
+        "type": "object",
+        "properties": {
+          "altText": {
+            "type": "string"
+          },
+          "creator": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "licenceDetail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "allowedChannels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reviewOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "evidenceReference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SaveVariantRequest": {
+        "required": [
+          "caption",
+          "hashtags",
+          "aspect"
+        ],
+        "type": "object",
+        "properties": {
+          "caption": {
+            "type": "string"
+          },
+          "hashtags": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "aspect": {
+            "type": "string"
           }
         }
       },
@@ -6082,6 +7586,62 @@
           }
         }
       },
+      "VariantDto": {
+        "required": [
+          "channel",
+          "caption",
+          "hashtags",
+          "aspect",
+          "editedByHand",
+          "updatedAtUtc",
+          "imageUrl",
+          "openChannelUrl",
+          "rightsProblem"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "hashtags": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "aspect": {
+            "type": "string"
+          },
+          "editedByHand": {
+            "type": "boolean"
+          },
+          "updatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "imageUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "openChannelUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rightsProblem": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "WebhookDeliveryDto": {
         "required": [
           "id",
@@ -6160,6 +7720,9 @@
     },
     {
       "name": "Payments"
+    },
+    {
+      "name": "Content"
     },
     {
       "name": "System"

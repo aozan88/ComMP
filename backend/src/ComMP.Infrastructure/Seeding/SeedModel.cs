@@ -10,6 +10,7 @@ public sealed class SeedFile
     public List<SeedCourse> Courses { get; init; } = [];
     public List<SeedEvent> Events { get; init; } = [];
     public SeedFinance? Finance { get; init; }
+    public SeedContent? Content { get; init; }
 }
 
 public sealed class SeedFinance
@@ -179,4 +180,50 @@ public sealed class SeedRole
 
     /// <summary>Branch or sub-organization key; empty for Organization.</summary>
     public string? ScopeKey { get; init; }
+}
+
+public sealed class SeedContent
+{
+    public List<SeedMedia> Media { get; init; } = [];
+    public List<SeedContentItem> Items { get; init; } = [];
+}
+
+/// <summary>A generated, synthetic illustration (no photo, no real person): drawn at seed time.</summary>
+public sealed class SeedMedia
+{
+    public required string Key { get; init; }
+
+    /// <summary>portrait, event or calm: the shape that is drawn.</summary>
+    public required string Art { get; init; }
+    public required string Primary { get; init; }
+    public required string Accent { get; init; }
+    public required string AltText { get; init; }
+    public string Creator { get; init; } = "ComMP demo (synthetic illustration)";
+    public string Licence { get; init; } = "OwnWork";
+    public string? LicenceDetail { get; init; }
+    public List<string> AllowedChannels { get; init; } = [];
+    public int? ReviewInDays { get; init; }
+    public string? EvidenceReference { get; init; }
+}
+
+public sealed class SeedContentItem
+{
+    public required string Key { get; init; }
+    public required string Kind { get; init; }
+    public string? SubOrganization { get; init; }
+    public required string Title { get; init; }
+    public string? Body { get; init; }
+    public required string Language { get; init; }
+    public string? Category { get; init; }
+    public string? Quote { get; init; }
+    public string? QuoteAuthor { get; init; }
+    public string? SourceCredit { get; init; }
+    public string TextLicence { get; init; } = "OwnWork";
+    public string? CtaLabel { get; init; }
+    public string? CtaUrl { get; init; }
+    public string? Event { get; init; }
+    public string? Image { get; init; }
+    public List<string> Channels { get; init; } = [];
+    public bool Published { get; init; }
+    public required string CreatedBy { get; init; }
 }

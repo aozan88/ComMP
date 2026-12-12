@@ -99,6 +99,7 @@ try
     app.MapPeopleEndpoints();
     app.MapEventsEndpoints();
     app.MapFinanceEndpoints();
+    app.MapContentEndpoints();
 
     await app.RunAsync().ConfigureAwait(false);
     return 0;

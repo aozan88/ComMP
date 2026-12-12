@@ -30,6 +30,14 @@ public interface IAppDbContext
     DbSet<OtpChallenge> OtpChallenges { get; }
     DbSet<RefreshToken> RefreshTokens { get; }
     DbSet<AuditEvent> AuditEvents { get; }
+    DbSet<ComMP.Domain.Content.MediaAsset> MediaAssets { get; }
+
+    DbSet<ComMP.Domain.Content.ContentItem> ContentItems { get; }
+
+    DbSet<ComMP.Domain.Content.ChannelVariant> ChannelVariants { get; }
+
+    DbSet<ComMP.Domain.Content.PublicationRecord> PublicationRecords { get; }
+
     DbSet<CommunityEvent> Events { get; }
     DbSet<EventRegistration> EventRegistrations { get; }
     DbSet<Course> Courses { get; }

@@ -80,6 +80,346 @@ namespace ComMP.Infrastructure.Persistence.Migrations
                     b.ToTable("audit_event", "commp");
                 });
 
+            modelBuilder.Entity("ComMP.Domain.Content.ChannelVariant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Aspect")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("aspect");
+
+                    b.Property<string>("Caption")
+                        .IsRequired()
+                        .HasMaxLength(2200)
+                        .HasColumnType("character varying(2200)")
+                        .HasColumnName("caption");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("channel");
+
+                    b.Property<Guid>("ContentItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("content_item_id");
+
+                    b.Property<bool>("EditedByHand")
+                        .HasColumnType("boolean")
+                        .HasColumnName("edited_by_hand");
+
+                    b.Property<string>("Hashtags")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("hashtags");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Id")
+                        .HasName("pk_channel_variant");
+
+                    b.HasIndex("ContentItemId", "Channel")
+                        .IsUnique()
+                        .HasDatabaseName("ix_channel_variant_content_item_id_channel");
+
+                    b.ToTable("channel_variant", "commp");
+                });
+
+            modelBuilder.Entity("ComMP.Domain.Content.ContentItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Body")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("body");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("category");
+
+                    b.PrimitiveCollection<string[]>("Channels")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("channels");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid?>("CreatedByPersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_person_id");
+
+                    b.Property<string>("CtaLabel")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("cta_label");
+
+                    b.Property<string>("CtaUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("cta_url");
+
+                    b.Property<Guid?>("EventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("event_id");
+
+                    b.Property<Guid?>("ImageAssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("image_asset_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("language");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<DateTimeOffset?>("PublishFromUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("publish_from_utc");
+
+                    b.Property<DateTimeOffset?>("PublishUntilUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("publish_until_utc");
+
+                    b.Property<DateTimeOffset?>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at_utc");
+
+                    b.Property<Guid?>("PublishedByPersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("published_by_person_id");
+
+                    b.Property<string>("Quote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("quote");
+
+                    b.Property<string>("QuoteAuthor")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("quote_author");
+
+                    b.Property<string>("SourceCredit")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("source_credit");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("SubOrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sub_organization_id");
+
+                    b.Property<string>("TextLicence")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("text_licence");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Id")
+                        .HasName("pk_content_item");
+
+                    b.HasIndex("CreatedByPersonId")
+                        .HasDatabaseName("ix_content_item_created_by_person_id");
+
+                    b.HasIndex("EventId")
+                        .HasDatabaseName("ix_content_item_event_id");
+
+                    b.HasIndex("ImageAssetId")
+                        .HasDatabaseName("ix_content_item_image_asset_id");
+
+                    b.HasIndex("OrganizationId")
+                        .HasDatabaseName("ix_content_item_organization_id");
+
+                    b.HasIndex("PublishedByPersonId")
+                        .HasDatabaseName("ix_content_item_published_by_person_id");
+
+                    b.HasIndex("SubOrganizationId")
+                        .HasDatabaseName("ix_content_item_sub_organization_id");
+
+                    b.HasIndex("Status", "PublishedAtUtc")
+                        .HasDatabaseName("ix_content_item_status_published_at_utc");
+
+                    b.ToTable("content_item", "commp");
+                });
+
+            modelBuilder.Entity("ComMP.Domain.Content.MediaAsset", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.PrimitiveCollection<string[]>("AllowedChannels")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("allowed_channels");
+
+                    b.Property<string>("AltText")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("alt_text");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("content_type");
+
+                    b.Property<string>("Creator")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("creator");
+
+                    b.Property<string>("EvidenceReference")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("evidence_reference");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
+                    b.Property<string>("Licence")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("licence");
+
+                    b.Property<string>("LicenceDetail")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("licence_detail");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<DateOnly?>("ReviewOn")
+                        .HasColumnType("date")
+                        .HasColumnName("review_on");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("storage_key");
+
+                    b.Property<DateTimeOffset>("UploadedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploaded_at_utc");
+
+                    b.Property<Guid?>("UploadedByPersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uploaded_by_person_id");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
+                    b.HasKey("Id")
+                        .HasName("pk_media_asset");
+
+                    b.HasIndex("OrganizationId")
+                        .HasDatabaseName("ix_media_asset_organization_id");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_media_asset_storage_key");
+
+                    b.HasIndex("UploadedByPersonId")
+                        .HasDatabaseName("ix_media_asset_uploaded_by_person_id");
+
+                    b.ToTable("media_asset", "commp");
+                });
+
+            modelBuilder.Entity("ComMP.Domain.Content.PublicationRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("channel");
+
+                    b.Property<Guid>("ContentItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("content_item_id");
+
+                    b.Property<string>("ExternalUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("external_url");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("method");
+
+                    b.Property<DateTimeOffset>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at_utc");
+
+                    b.Property<Guid?>("PublishedByPersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("published_by_person_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_publication_record");
+
+                    b.HasIndex("PublishedByPersonId")
+                        .HasDatabaseName("ix_publication_record_published_by_person_id");
+
+                    b.HasIndex("ContentItemId", "PublishedAtUtc")
+                        .HasDatabaseName("ix_publication_record_content_item_id_published_at_utc");
+
+                    b.ToTable("publication_record", "commp");
+                });
+
             modelBuilder.Entity("ComMP.Domain.Courses.Course", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1567,6 +1907,88 @@ namespace ComMP.Infrastructure.Persistence.Migrations
                         .HasName("pk_product_instance");
 
                     b.ToTable("product_instance", "commp");
+                });
+
+            modelBuilder.Entity("ComMP.Domain.Content.ChannelVariant", b =>
+                {
+                    b.HasOne("ComMP.Domain.Content.ContentItem", null)
+                        .WithMany()
+                        .HasForeignKey("ContentItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_channel_variant_content_item_content_item_id");
+                });
+
+            modelBuilder.Entity("ComMP.Domain.Content.ContentItem", b =>
+                {
+                    b.HasOne("ComMP.Domain.People.Person", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByPersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_content_item_person_created_by_person_id");
+
+                    b.HasOne("ComMP.Domain.Events.CommunityEvent", null)
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_content_item_event_event_id");
+
+                    b.HasOne("ComMP.Domain.Content.MediaAsset", null)
+                        .WithMany()
+                        .HasForeignKey("ImageAssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_content_item_media_asset_image_asset_id");
+
+                    b.HasOne("ComMP.Domain.Organization.OrganizationUnit", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_content_item_organization_organization_id");
+
+                    b.HasOne("ComMP.Domain.People.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PublishedByPersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_content_item_person_published_by_person_id");
+
+                    b.HasOne("ComMP.Domain.Organization.SubOrganization", null)
+                        .WithMany()
+                        .HasForeignKey("SubOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_content_item_sub_organization_sub_organization_id");
+                });
+
+            modelBuilder.Entity("ComMP.Domain.Content.MediaAsset", b =>
+                {
+                    b.HasOne("ComMP.Domain.Organization.OrganizationUnit", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_media_asset_organization_organization_id");
+
+                    b.HasOne("ComMP.Domain.People.Person", null)
+                        .WithMany()
+                        .HasForeignKey("UploadedByPersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_media_asset_person_uploaded_by_person_id");
+                });
+
+            modelBuilder.Entity("ComMP.Domain.Content.PublicationRecord", b =>
+                {
+                    b.HasOne("ComMP.Domain.Content.ContentItem", null)
+                        .WithMany()
+                        .HasForeignKey("ContentItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_publication_record_content_item_content_item_id");
+
+                    b.HasOne("ComMP.Domain.People.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PublishedByPersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_publication_record_person_published_by_person_id");
                 });
 
             modelBuilder.Entity("ComMP.Domain.Courses.Course", b =>

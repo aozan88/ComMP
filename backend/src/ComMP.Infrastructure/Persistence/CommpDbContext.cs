@@ -1,5 +1,6 @@
 using ComMP.Application.Common;
 using ComMP.Domain.Audit;
+using ComMP.Domain.Content;
 using ComMP.Domain.Courses;
 using ComMP.Domain.Events;
 using ComMP.Domain.Finance;
@@ -43,6 +44,10 @@ public sealed class CommpDbContext(DbContextOptions<CommpDbContext> options) : D
     public DbSet<PaymentTransaction> PaymentTransactions => Set<PaymentTransaction>();
     public DbSet<PaymentAllocation> PaymentAllocations => Set<PaymentAllocation>();
     public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
+    public DbSet<MediaAsset> MediaAssets => Set<MediaAsset>();
+    public DbSet<ContentItem> ContentItems => Set<ContentItem>();
+    public DbSet<ChannelVariant> ChannelVariants => Set<ChannelVariant>();
+    public DbSet<PublicationRecord> PublicationRecords => Set<PublicationRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

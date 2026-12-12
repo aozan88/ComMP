@@ -310,5 +310,108 @@
         "recordedBy": "paul"
       }
     ]
+  },
+  "content": {
+    "media": [
+      {
+        "key": "spruch-portrait",
+        "art": "portrait",
+        "primary": "#B71C1C",
+        "accent": "#F5F5F5",
+        "altText": "Abstrakte Illustration für den fiktiven Trainer Kai",
+        "allowedChannels": [
+          "App",
+          "Website",
+          "Instagram",
+          "Facebook",
+          "WhatsApp"
+        ]
+      },
+      {
+        "key": "fight-night-bild",
+        "art": "event",
+        "primary": "#212121",
+        "accent": "#B71C1C",
+        "altText": "Abstraktes Kreismuster für die Fight Night",
+        "allowedChannels": [
+          "App",
+          "Website",
+          "Instagram",
+          "Facebook",
+          "WhatsApp"
+        ]
+      },
+      {
+        "key": "tipp-bild",
+        "art": "calm",
+        "primary": "#B71C1C",
+        "accent": "#212121",
+        "altText": "Wellenlinien als Symbol für Regeneration",
+        "allowedChannels": [
+          "App",
+          "Website",
+          "Instagram"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "key": "spruch",
+        "kind": "DailyQuote",
+        "title": "Spruch der Woche",
+        "language": "de",
+        "category": "Motivation",
+        "quote": "Disziplin ist, das Training auch an grauen Tagen zu beginnen.",
+        "quoteAuthor": "Trainer Kai (fiktive Figur)",
+        "body": "Kai ist eine für diese Demo erfundene Figur. Was bringt dich diese Woche ins Training?",
+        "sourceCredit": "ComMP-Demotext (eigener Text)",
+        "image": "spruch-portrait",
+        "channels": [
+          "App",
+          "Website",
+          "Instagram",
+          "Facebook",
+          "WhatsApp"
+        ],
+        "published": true,
+        "createdBy": "anna"
+      },
+      {
+        "key": "fight-night-promo",
+        "kind": "EventPromo",
+        "title": "Budox Fight Night",
+        "language": "de",
+        "category": "Event",
+        "event": "fight-night",
+        "body": "Unsere Mitglieder zeigen, was sie gelernt haben. Zuschauer sind willkommen.",
+        "ctaLabel": "Mehr erfahren",
+        "ctaUrl": "/",
+        "image": "fight-night-bild",
+        "channels": [
+          "App",
+          "Website",
+          "Instagram",
+          "Facebook"
+        ],
+        "published": true,
+        "createdBy": "anna"
+      },
+      {
+        "key": "trainingstipp",
+        "kind": "Prompt",
+        "title": "Trainingstipp: Regeneration",
+        "language": "de",
+        "category": "Training",
+        "body": "Plane nach harten Einheiten einen lockeren Tag ein: 20 Minuten Mobilität und ausreichend Schlaf bringen dich weiter als eine Extraeinheit.",
+        "image": "tipp-bild",
+        "channels": [
+          "App",
+          "Website",
+          "Instagram"
+        ],
+        "published": true,
+        "createdBy": "anna"
+      }
+    ]
   }
 }

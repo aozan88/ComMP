@@ -2,7 +2,9 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using ComMP.Application.Content;
 using ComMP.Application.Platform;
+using ComMP.Domain.Content;
 using ComMP.Domain.Courses;
 using ComMP.Domain.Events;
 using ComMP.Domain.Finance;
@@ -20,7 +22,7 @@ namespace ComMP.Infrastructure.Seeding;
 /// Loads the product's synthetic demo data. Deterministic ids make it safe to re-run: rows that
 /// already exist are left as they are.
 /// </summary>
-public sealed partial class DemoSeeder(CommpDbContext db, IOptions<ProductOptions> product, TimeProvider clock, ILogger<DemoSeeder> logger)
+public sealed partial class DemoSeeder(CommpDbContext db, IOptions<ProductOptions> product, TimeProvider clock, IObjectStorage storage, ILogger<DemoSeeder> logger)
 {
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true, ReadCommentHandling = JsonCommentHandling.Skip };
 
@@ -224,6 +226,51 @@ public sealed partial class DemoSeeder(CommpDbContext db, IOptions<ProductOption
                     db.PaymentTransactions.Add(new PaymentTransaction(txId, orgId, obligation.PersonId, TransactionKind.Payment, Enum.Parse<PaymentMethod>(o.PaidBy),
                         plan.Amount, plan.Currency, paidAt, null, null, null, o.RecordedBy is null ? null : Id(key, "person", o.RecordedBy), $"DEMO-{o.Key}"));
                     db.PaymentAllocations.Add(new PaymentAllocation(Id(key, "allocation", o.Key), txId, id, obligation.Allocate(plan.Amount, plan.Currency)));
+                }
+            }
+        }
+
+        if (seed.Content is { } content)
+        {
+            foreach (var m in content.Media)
+            {
+                var id = Id(key, "media", m.Key);
+                if (db.MediaAssets.Local.Any(x => x.Id == id) || await db.MediaAssets.AnyAsync(x => x.Id == id, ct).ConfigureAwait(false))
+                {
+                    continue;
+                }
+
+                // Deterministic storage key per seed record; uploads get random keys.
+                var storageKey = $"seed-{key}-{m.Key}";
+                var jpeg = DemoArt.Draw(m.Art, m.Primary, m.Accent);
+                await storage.PutAsync($"media/original/{storageKey}", jpeg, "image/jpeg", ct).ConfigureAwait(false);
+                await storage.PutAsync($"media/public/{storageKey}-public.jpg", jpeg, "image/jpeg", ct).ConfigureAwait(false);
+                var rights = new MediaRights(m.Creator, Enum.Parse<LicenceBasis>(m.Licence), m.LicenceDetail,
+                    m.AllowedChannels.Select(Enum.Parse<Channel>).ToList(), m.ReviewInDays is { } days ? today.AddDays(days) : null, m.EvidenceReference);
+                db.MediaAssets.Add(new MediaAsset(id, orgId, storageKey, "image/jpeg", 1600, 1200, jpeg.Length, m.AltText, rights, null, now));
+            }
+
+            foreach (var c in content.Items)
+            {
+                var id = Id(key, "content", c.Key);
+                if (db.ContentItems.Local.Any(x => x.Id == id) || await db.ContentItems.AnyAsync(x => x.Id == id, ct).ConfigureAwait(false))
+                {
+                    continue;
+                }
+
+                var author = Id(key, "person", c.CreatedBy);
+                var channels = c.Channels.Select(Enum.Parse<Channel>).ToList();
+                var item = new ContentItem(id, orgId, new ContentFields(Enum.Parse<ContentKind>(c.Kind), c.SubOrganization is null ? null : subs[c.SubOrganization],
+                    c.Title, c.Body, c.Language, c.Category, c.Quote, c.QuoteAuthor, c.SourceCredit, Enum.Parse<LicenceBasis>(c.TextLicence), c.CtaLabel, c.CtaUrl,
+                    c.Event is null ? null : Id(key, "event", c.Event), c.Image is null ? null : Id(key, "media", c.Image), channels, null, null), author, now);
+                db.ContentItems.Add(item);
+                if (c.Published)
+                {
+                    item.Publish(author, now);
+                    foreach (var ch in channels.Where(x => x is Channel.App or Channel.Website))
+                    {
+                        db.PublicationRecords.Add(new PublicationRecord(Id(key, "publication", $"{c.Key}:{ch}"), id, ch, PublicationMethod.Native, author, now, null));
+                    }
                 }
             }
         }
