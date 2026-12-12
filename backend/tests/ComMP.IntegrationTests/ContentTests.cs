@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Text;
 using ComMP.Application.Content;
 using ComMP.Infrastructure.Media;
+using Microsoft.Extensions.DependencyInjection;
 using SkiaSharp;
 
 namespace ComMP.IntegrationTests;
@@ -100,6 +101,17 @@ public sealed class ContentTests(AfApi api) : IClassFixture<AfApi>
         Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync($"/api/content/{api.SeedId("content", "gea-egitim")}", Ct)).StatusCode);
         var units = (await guest.GetFromJsonAsync<List<PublishingUnitDto>>("/api/content/units", Ct))!;
         Assert.Contains(units, u => u.Key == "gea" && u.Name == "GEA Arama Kurtarma");
+    }
+
+    [Fact]
+    public async Task Seeding_restores_missing_demo_image_files()
+    {
+        // A fresh clone (or a cleaned .data folder) against an already seeded database.
+        var storage = api.Factory.Services.GetRequiredService<IObjectStorage>();
+        await storage.DeleteAsync("media/public/seed-af-nefes-gorsel-public.jpg", Ct);
+        await TestProducts.SeedAsync(api.Factory, api.Product);
+        using var guest = api.Anonymous();
+        Assert.Equal(HttpStatusCode.OK, (await guest.GetAsync($"/api/media/{api.SeedId("media", "nefes-gorsel")}/public", Ct)).StatusCode);
     }
 
     [Fact]

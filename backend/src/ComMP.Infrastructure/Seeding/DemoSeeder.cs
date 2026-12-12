@@ -235,16 +235,23 @@ public sealed partial class DemoSeeder(CommpDbContext db, IOptions<ProductOption
             foreach (var m in content.Media)
             {
                 var id = Id(key, "media", m.Key);
+
+                // Deterministic storage key per seed record; uploads get random keys. The files are written
+                // whenever they are missing, so a fresh clone or a cleaned .data folder works with an already
+                // seeded database.
+                var storageKey = $"seed-{key}-{m.Key}";
+                var jpeg = DemoArt.Draw(m.Art, m.Primary, m.Accent);
+                if (await storage.GetAsync($"media/public/{storageKey}-public.jpg", ct).ConfigureAwait(false) is null)
+                {
+                    await storage.PutAsync($"media/original/{storageKey}", jpeg, "image/jpeg", ct).ConfigureAwait(false);
+                    await storage.PutAsync($"media/public/{storageKey}-public.jpg", jpeg, "image/jpeg", ct).ConfigureAwait(false);
+                }
+
                 if (db.MediaAssets.Local.Any(x => x.Id == id) || await db.MediaAssets.AnyAsync(x => x.Id == id, ct).ConfigureAwait(false))
                 {
                     continue;
                 }
 
-                // Deterministic storage key per seed record; uploads get random keys.
-                var storageKey = $"seed-{key}-{m.Key}";
-                var jpeg = DemoArt.Draw(m.Art, m.Primary, m.Accent);
-                await storage.PutAsync($"media/original/{storageKey}", jpeg, "image/jpeg", ct).ConfigureAwait(false);
-                await storage.PutAsync($"media/public/{storageKey}-public.jpg", jpeg, "image/jpeg", ct).ConfigureAwait(false);
                 var rights = new MediaRights(m.Creator, Enum.Parse<LicenceBasis>(m.Licence), m.LicenceDetail,
                     m.AllowedChannels.Select(Enum.Parse<Channel>).ToList(), m.ReviewInDays is { } days ? today.AddDays(days) : null, m.EvidenceReference);
                 db.MediaAssets.Add(new MediaAsset(id, orgId, storageKey, "image/jpeg", 1600, 1200, jpeg.Length, m.AltText, rights, null, now));
