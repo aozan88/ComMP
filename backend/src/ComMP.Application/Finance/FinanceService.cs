@@ -180,7 +180,7 @@ public sealed class FinanceService(
             })
             .ToListAsync(ct).ConfigureAwait(false);
         return rows.Select(x => new TransactionDto(x.t.Id, x.t.PersonId, x.Name ?? string.Empty, x.t.Kind.ToString(), x.t.Method.ToString(), x.t.Amount,
-            x.t.Currency, x.t.OccurredAtUtc, x.t.Provider, x.t.ProviderTransactionId, x.t.ExternalReference, x.Obligations)).ToList();
+            x.t.Currency, x.t.OccurredAtUtc, x.t.Provider, x.t.ProviderTransactionId, x.t.ExternalReference, x.t.AttemptId, x.Obligations)).ToList();
     }
 
     /// <summary>

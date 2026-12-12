@@ -40,7 +40,7 @@ Mapping to the agreed demos (`DISCUSSION.md` D-14, D-23): **Demo-1** = Milestone
 - [x] Person list/search/filter.
 - [x] Person profile card.
 - [x] Minimum contact records; privacy-notice acknowledgement and purpose-specific consent as separate records (D-24). Preference UI is Milestone 6.
-- [ ] Read-only payment status derived from Finance, permission-gated (D-07). *(Card slot and permission gate in place; data arrives with Milestone 4.)*
+- [x] Read-only payment status derived from Finance, permission-gated (D-07).
 - [x] Follow-up selection model.
 - [x] Deterministic note composer.
 - [x] AI provider interface (no provider required initially).
@@ -65,16 +65,16 @@ Mapping to the agreed demos (`DISCUSSION.md` D-14, D-23): **Demo-1** = Milestone
 
 ## Milestone 4 — Finance and payments
 
-- [ ] Financial purpose, recipient and account mapping.
-- [ ] Dues plans and obligations.
-- [ ] Manual cash/POS/bank transfer records.
-- [ ] Provider interface and `SimulatedPaymentProvider`, labelled DEMO ONLY (D-09); real sandbox once merchant credentials exist.
-- [ ] Hosted checkout initiation.
-- [ ] Webhook signature verification.
-- [ ] Idempotent transaction processing.
-- [ ] Payment allocation and receipt status.
-- [ ] Refund and failed payment states.
-- [ ] Basic finance dashboard and export.
+- [x] Financial purpose, recipient and account mapping.
+- [x] Dues plans and obligations.
+- [x] Manual cash/POS/bank transfer records.
+- [x] Provider interface and `SimulatedPaymentProvider`, labelled DEMO ONLY (D-09); real sandbox once merchant credentials exist.
+- [x] Hosted checkout initiation.
+- [x] Webhook signature verification.
+- [x] Idempotent transaction processing.
+- [x] Payment allocation and receipt status. *(Receipt documents are P1; status is derived from allocations.)*
+- [x] Refund and failed payment states.
+- [x] Basic finance dashboard and export.
 
 **Gate:** simulated payment updates one dues obligation once; duplicate webhook does not duplicate receipt.
 

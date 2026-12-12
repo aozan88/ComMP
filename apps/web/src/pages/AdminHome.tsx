@@ -1,6 +1,7 @@
 import { formatDateTime, t } from '../i18n';
 import { useSession } from '../session';
 import { StatusCard } from '../StatusCard';
+import { MyPayments } from './finance/MyPayments';
 
 /** The signed-in person's relationships and permission roles: two separate axes (O-2). */
 export function AdminHome() {
@@ -32,6 +33,8 @@ export function AdminHome() {
           ))}
         </ul>
       </section>
+
+      <MyPayments />
 
       <section className="card">
         <h2>{t.roles}</h2>

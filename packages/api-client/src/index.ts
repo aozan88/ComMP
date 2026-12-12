@@ -30,6 +30,25 @@ export type SaveEventRequest = Schemas['SaveEventRequest'];
 export type Course = Schemas['CourseDto'];
 export type CourseEnrolment = Schemas['EnrolmentDto'];
 export type MyEnrolment = Schemas['MyEnrolmentDto'];
+export type FinancePurpose = Schemas['PurposeDto'];
+export type DuesPlan = Schemas['DuesPlanDto'];
+export type Obligation = Schemas['ObligationDto'];
+export type PaymentTransaction = Schemas['TransactionDto'];
+export type Checkout = Schemas['CheckoutDto'];
+export type PaymentAttempt = Schemas['PaymentAttemptDto'];
+export type WebhookDelivery = Schemas['WebhookDeliveryDto'];
+export type FinanceSummaryRow = Schemas['FinanceSummaryRow'];
+export type PaymentSummaryLine = Schemas['PaymentSummaryLine'];
+
+/** Staff-recorded payment methods. Online payments are confirmed only by the provider webhook (D-09). */
+export const manualPaymentMethods = ['Cash', 'Pos', 'BankTransfer'] as const;
+export const obligationStatuses = ['Expected', 'PartiallyPaid', 'Overdue', 'Paid', 'Refunded', 'Exempt'] as const;
+export const recurrences = ['Once', 'Monthly', 'Yearly'] as const;
+
+/** Money crosses the API as a decimal (number or string); never sum across currencies. */
+export function formatMoney(amount: number | string, currency: string, locale: string): string {
+  return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(Number(amount));
+}
 
 /** EVT-01 event types; labels are translated by each client. */
 export const eventTypes = ['seminar', 'workshop', 'debate', 'trip', 'camp', 'concert', 'exhibition', 'sports', 'training', 'custom'] as const;

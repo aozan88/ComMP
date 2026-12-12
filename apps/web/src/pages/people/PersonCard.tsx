@@ -2,7 +2,7 @@ import { unwrap, type FollowUp, type FollowUpOptions, type PersonCard as Card, t
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { api } from '../../api';
-import { formatDate, formatDateTime, t, todayIso } from '../../i18n';
+import { formatDate, formatDateTime, money, t, todayIso } from '../../i18n';
 import { choiceLabel, errorText } from './util';
 
 export function PersonCard() {
@@ -74,7 +74,23 @@ export function PersonCard() {
               {card.paymentSummary && (
                 <section className="card">
                   <h2>{t.paymentSummary}</h2>
-                  <p className="muted small">{t.paymentSoon}</p>
+                  {card.paymentSummary.lines.length === 0 ? (
+                    <p className="muted small">{t.noObligations}</p>
+                  ) : (
+                    <ul className="plain">
+                      {card.paymentSummary.lines.map((l) => (
+                        <li key={`${l.purposeName}-${l.currency}`}>
+                          <strong>{l.purposeName}</strong>: {t.outstanding} {money(l.outstanding, l.currency)} · {l.openObligations} {t.openObligations}
+                          {Number(l.overdueObligations) > 0 && (
+                            <span className="error">
+                              {' '}
+                              · {l.overdueObligations} {t.overdue}
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </section>
               )}
             </div>

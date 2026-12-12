@@ -82,3 +82,10 @@ li.followup { border-bottom: 1px solid #eee; padding-bottom: 0.5rem; }
 .event-grid .card { margin-top: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 .event-grid h3 { margin: 0; font-size: 1.05rem; }
 td.actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+/* Finance (slice E) */
+.demo-banner { background: #b00020; color: #fff; padding: 0.4rem 0.6rem; border-radius: calc(var(--radius) / 2); font-weight: 700; font-size: 0.85rem; margin: 0.25rem 0; }
+.notice { border: 1px dashed var(--color-muted); padding: 0.5rem 0.75rem; border-radius: calc(var(--radius) / 2); margin-bottom: 0.75rem; }
+.content:has(.finance) { max-width: 72rem; }
+.tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1rem 0; }
+td.num, th.num { text-align: right; white-space: nowrap; }

@@ -10,6 +10,7 @@ import { RequireSession } from './pages/admin/RequireSession';
 import { Login } from './pages/Login';
 import { Courses } from './pages/events/Courses';
 import { ManageEvents } from './pages/events/ManageEvents';
+import { Finance } from './pages/finance/Finance';
 import { PeopleList } from './pages/people/PeopleList';
 import { PersonCard } from './pages/people/PersonCard';
 import { PublicHome } from './pages/PublicHome';
@@ -77,6 +78,14 @@ createRoot(document.getElementById('root')!).render(
               element={
                 <RequireSession>
                   <Courses />
+                </RequireSession>
+              }
+            />
+            <Route
+              path="admin/finance"
+              element={
+                <RequireSession>
+                  <Finance />
                 </RequireSession>
               }
             />

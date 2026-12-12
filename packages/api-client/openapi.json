@@ -5973,6 +5973,7 @@
           "provider",
           "providerTransactionId",
           "externalReference",
+          "attemptId",
           "obligationIds"
         ],
         "type": "object",
@@ -6026,6 +6027,13 @@
               "null",
               "string"
             ]
+          },
+          "attemptId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           },
           "obligationIds": {
             "type": "array",

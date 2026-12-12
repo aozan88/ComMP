@@ -42,6 +42,7 @@ public sealed record TransactionDto(
     string? Provider,
     string? ProviderTransactionId,
     string? ExternalReference,
+    Guid? AttemptId,
     IReadOnlyList<Guid> ObligationIds);
 
 public sealed record RefundRequest(decimal Amount);

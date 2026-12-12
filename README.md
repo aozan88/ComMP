@@ -65,6 +65,8 @@ People without a login, for the people pages (`/admin/people`): Selin (AF Attend
 
 Events and courses: the home page lists the events the visitor may see (guests can send a participation request without an account). Ayşe is invited to the AF referral dinner and enrolled in Tai Chi; Mert is invited to the Budox camp and enrolled in Boxen. Staff pages: `/admin/events` (Mehmet, Burak, Elif) and `/admin/courses` (Burak teaches Tai Chi, Lena the Budox courses).
 
+Finance (`/admin/finance`, Can in AF or Paul in Budox): summary per purpose and currency, obligations with cash/POS/bank transfer records and refunds, dues plans with their legal recipient, and the webhook log with a replay button. Ayşe (AF) and Mert (Budox) see their own payments on `/admin` and can pay one online through the **DEMO ONLY** payment simulator: the checkout page opens in a new tab and the payment counts only after its signed webhook arrives. Deniz (Owner) sees the payment summary on a person card. Export: the CSV button on the finance page.
+
 Local connection strings and auth keys (throwaway values, local only) are in `deployments/<product>/appsettings/appsettings.Development.json`. Staging and production pass `ConnectionStrings__Default` (runtime role), `ConnectionStrings__Migrations` (owner role), `Auth__SigningKey` and `Auth__HashKey` as environment variables or `dotnet user-secrets`; the API refuses to start outside Development with the `dev-` keys. Never commit real credentials.
 
 ### Mobile (Android)
