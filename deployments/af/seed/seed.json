@@ -350,5 +350,95 @@
         }
       ]
     }
-  ]
+  ],
+  "finance": {
+    "accounts": [
+      {
+        "key": "dernek",
+        "name": "Dernek banka hesabı (demo)",
+        "legalRecipient": "Aktiffelsefe Derneği (demo)",
+        "currency": "TRY"
+      },
+      {
+        "key": "gea",
+        "name": "GEA hesabı (demo)",
+        "legalRecipient": "GEA Gönüllüleri (demo)",
+        "currency": "TRY"
+      }
+    ],
+    "purposes": [
+      {
+        "key": "aidat",
+        "name": "Dernek aidatı",
+        "category": "Dues",
+        "account": "dernek"
+      },
+      {
+        "key": "kurs",
+        "name": "Kurs ücreti",
+        "category": "CourseFee",
+        "account": "dernek"
+      },
+      {
+        "key": "gea-bagis",
+        "name": "GEA bağışı",
+        "category": "Donation",
+        "account": "gea",
+        "subOrganization": "gea"
+      }
+    ],
+    "plans": [
+      {
+        "key": "aylik-aidat",
+        "purpose": "aidat",
+        "name": "Aylık aidat",
+        "amount": 300,
+        "currency": "TRY"
+      },
+      {
+        "key": "tai-chi",
+        "purpose": "kurs",
+        "name": "Tai Chi aylık ücret",
+        "amount": 750,
+        "currency": "TRY",
+        "course": "tai-chi"
+      }
+    ],
+    "obligations": [
+      {
+        "key": "ayse-aidat-gecen",
+        "person": "ayse",
+        "plan": "aylik-aidat",
+        "dueInDays": -25,
+        "paidBy": "BankTransfer",
+        "recordedBy": "can"
+      },
+      {
+        "key": "ayse-aidat",
+        "person": "ayse",
+        "plan": "aylik-aidat",
+        "dueInDays": 5
+      },
+      {
+        "key": "ayse-tai-chi",
+        "person": "ayse",
+        "plan": "tai-chi",
+        "dueInDays": 10
+      },
+      {
+        "key": "mehmet-aidat",
+        "person": "mehmet",
+        "plan": "aylik-aidat",
+        "dueInDays": -3,
+        "paidBy": "Cash",
+        "recordedBy": "can"
+      },
+      {
+        "key": "zeynep-aidat",
+        "person": "zeynep",
+        "plan": "aylik-aidat",
+        "dueInDays": -20
+      }
+    ]
+  }
 }

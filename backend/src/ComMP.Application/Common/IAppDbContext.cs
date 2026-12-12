@@ -1,6 +1,7 @@
 using ComMP.Domain.Audit;
 using ComMP.Domain.Courses;
 using ComMP.Domain.Events;
+using ComMP.Domain.Finance;
 using ComMP.Domain.IdentityAccess;
 using ComMP.Domain.Organization;
 using ComMP.Domain.People;
@@ -33,6 +34,14 @@ public interface IAppDbContext
     DbSet<EventRegistration> EventRegistrations { get; }
     DbSet<Course> Courses { get; }
     DbSet<CourseEnrolment> CourseEnrolments { get; }
+    DbSet<FinancialAccount> FinancialAccounts { get; }
+    DbSet<FinancialPurpose> FinancialPurposes { get; }
+    DbSet<DuesPlan> DuesPlans { get; }
+    DbSet<Obligation> Obligations { get; }
+    DbSet<PaymentAttempt> PaymentAttempts { get; }
+    DbSet<PaymentTransaction> PaymentTransactions { get; }
+    DbSet<PaymentAllocation> PaymentAllocations { get; }
+    DbSet<WebhookDelivery> WebhookDeliveries { get; }
 
     /// <summary>Used to reset tracked state before retrying after a concurrency conflict.</summary>
     Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker ChangeTracker { get; }

@@ -44,7 +44,7 @@ try
         .ValidateOnStart();
     builder.Services.AddSingleton(TimeProvider.System);
     builder.Services.AddApplication();
-    builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.IsDevelopment());
+    builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.IsDevelopment(), builder.Environment.IsProduction());
     builder.Services.AddCommpAuthentication(builder.Configuration);
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<ProblemExceptionHandler>();
@@ -98,6 +98,7 @@ try
     app.MapAccessEndpoints();
     app.MapPeopleEndpoints();
     app.MapEventsEndpoints();
+    app.MapFinanceEndpoints();
 
     await app.RunAsync().ConfigureAwait(false);
     return 0;

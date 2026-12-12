@@ -1,6 +1,8 @@
 using ComMP.Application.Common;
 using ComMP.Application.IdentityAccess;
+using ComMP.Application.Finance;
 using ComMP.Infrastructure.IdentityAccess;
+using ComMP.Infrastructure.Payments;
 using ComMP.Infrastructure.Persistence;
 using ComMP.Infrastructure.Platform;
 using ComMP.Infrastructure.Seeding;
@@ -16,7 +18,7 @@ public static class DependencyInjection
 {
     public const string ReadyTag = "ready";
 
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration, bool isDevelopment)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration, bool isDevelopment, bool isProduction = false)
     {
         services.AddOptions<DatabaseOptions>()
             .Bind(configuration.GetSection(DatabaseOptions.SectionName))
@@ -54,6 +56,21 @@ public static class DependencyInjection
         {
             services.AddSingleton<IOtpSender, UnconfiguredOtpSender>();
         }
+
+        // Payments (D-09): Demo-1 ships only the simulator, which can never run in Production.
+        services.AddOptions<PaymentOptions>()
+            .Bind(configuration.GetSection(PaymentOptions.SectionName))
+            .ValidateDataAnnotations()
+            .Validate(o => o.Provider == SimulatorDriver.ProviderName, "Payments:Provider: only 'simulated' exists in Demo-1.")
+            .Validate(o => !isProduction || o.Provider != SimulatorDriver.ProviderName,
+                "The DEMO ONLY payment simulator cannot be enabled in Production.")
+            .Validate(o => o.SimulatorWebhookSecret.Length >= 32, "Payments:SimulatorWebhookSecret must be at least 32 characters.")
+            .Validate(o => isDevelopment || !o.SimulatorWebhookSecret.StartsWith("dev-", StringComparison.Ordinal),
+                "Payments:SimulatorWebhookSecret must come from a secret store outside Development.")
+            .ValidateOnStart();
+        services.AddSingleton<SimulatedPaymentProvider>();
+        services.AddSingleton<IPaymentProvider>(sp => sp.GetRequiredService<SimulatedPaymentProvider>());
+        services.AddSingleton<ISimulatorSigner>(sp => sp.GetRequiredService<SimulatedPaymentProvider>());
 
         services.AddHealthChecks()
             .AddCheck<ProductDatabaseHealthCheck>("database", HealthStatus.Unhealthy, [ReadyTag]);

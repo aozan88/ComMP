@@ -2,6 +2,7 @@ using ComMP.Application.Common;
 using ComMP.Domain.Audit;
 using ComMP.Domain.Courses;
 using ComMP.Domain.Events;
+using ComMP.Domain.Finance;
 using ComMP.Domain.IdentityAccess;
 using ComMP.Domain.Organization;
 using ComMP.Domain.People;
@@ -34,6 +35,14 @@ public sealed class CommpDbContext(DbContextOptions<CommpDbContext> options) : D
     public DbSet<EventRegistration> EventRegistrations => Set<EventRegistration>();
     public DbSet<Course> Courses => Set<Course>();
     public DbSet<CourseEnrolment> CourseEnrolments => Set<CourseEnrolment>();
+    public DbSet<FinancialAccount> FinancialAccounts => Set<FinancialAccount>();
+    public DbSet<FinancialPurpose> FinancialPurposes => Set<FinancialPurpose>();
+    public DbSet<DuesPlan> DuesPlans => Set<DuesPlan>();
+    public DbSet<Obligation> Obligations => Set<Obligation>();
+    public DbSet<PaymentAttempt> PaymentAttempts => Set<PaymentAttempt>();
+    public DbSet<PaymentTransaction> PaymentTransactions => Set<PaymentTransaction>();
+    public DbSet<PaymentAllocation> PaymentAllocations => Set<PaymentAllocation>();
+    public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

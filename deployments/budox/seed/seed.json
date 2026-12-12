@@ -231,5 +231,84 @@
         }
       ]
     }
-  ]
+  ],
+  "finance": {
+    "accounts": [
+      {
+        "key": "budox",
+        "name": "Geschäftskonto (Demo)",
+        "legalRecipient": "Budox Kampfsport (Demo)",
+        "currency": "EUR"
+      }
+    ],
+    "purposes": [
+      {
+        "key": "beitrag",
+        "name": "Mitgliedsbeitrag",
+        "category": "Dues",
+        "account": "budox"
+      },
+      {
+        "key": "kurs",
+        "name": "Kursgebühr",
+        "category": "CourseFee",
+        "account": "budox"
+      }
+    ],
+    "plans": [
+      {
+        "key": "beitrag-monat",
+        "purpose": "beitrag",
+        "name": "Monatsbeitrag",
+        "amount": 39,
+        "currency": "EUR"
+      },
+      {
+        "key": "boxen",
+        "purpose": "kurs",
+        "name": "Boxen Kursgebühr",
+        "amount": 49,
+        "currency": "EUR",
+        "course": "boxing"
+      },
+      {
+        "key": "probetraining",
+        "purpose": "kurs",
+        "name": "Probetraining",
+        "amount": 15,
+        "currency": "EUR",
+        "recurrence": "Once"
+      }
+    ],
+    "obligations": [
+      {
+        "key": "mert-boxen",
+        "person": "mert",
+        "plan": "boxen",
+        "dueInDays": 7
+      },
+      {
+        "key": "mert-beitrag",
+        "person": "mert",
+        "plan": "beitrag-monat",
+        "dueInDays": -2,
+        "paidBy": "Pos",
+        "recordedBy": "paul"
+      },
+      {
+        "key": "sophie-probe",
+        "person": "sophie",
+        "plan": "probetraining",
+        "dueInDays": -14
+      },
+      {
+        "key": "jonas-beitrag",
+        "person": "jonas",
+        "plan": "beitrag-monat",
+        "dueInDays": -5,
+        "paidBy": "Pos",
+        "recordedBy": "paul"
+      }
+    ]
+  }
 }

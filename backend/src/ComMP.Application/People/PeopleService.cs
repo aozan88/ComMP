@@ -7,6 +7,7 @@ using ComMP.Domain.Common;
 using ComMP.Domain.IdentityAccess;
 using ComMP.Domain.People;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 // EF translates string.ToLower() to SQL lower(); culture overloads are not translatable.
@@ -32,8 +33,8 @@ public sealed record PrivacyDto(string CurrentNoticeVersion, DateTimeOffset? Ack
 /// <summary>What the caller may do on this card; the UI only hides, the server enforces.</summary>
 public sealed record PersonCapabilitiesDto(bool CanUpdate, bool CanWriteFollowUp, bool CanReadRestrictedNotes, bool CanReadPaymentSummary);
 
-/// <summary>Filled by the finance slice (E). Null fields mean "not available yet".</summary>
-public sealed record PaymentSummaryDto(bool Available, int? OpenObligations, string? Note);
+/// <summary>Read-only payment status derived from Finance (D-07), per purpose and currency.</summary>
+public sealed record PaymentSummaryDto(IReadOnlyList<ComMP.Application.Finance.PaymentSummaryLine> Lines);
 
 public sealed record PersonCardDto(
     Guid Id,
@@ -139,7 +140,8 @@ public sealed class PeopleService(
     AuditLog audit,
     IOptions<FollowUpOptions> options,
     IOptions<ProductOptions> product,
-    INoteRewriter rewriter)
+    INoteRewriter rewriter,
+    IServiceProvider services)
 {
     private FollowUpOptions Options => options.Value;
 
@@ -218,8 +220,11 @@ public sealed class PeopleService(
             person.Engagement, person.ParticipationTendency, person.DevelopmentStage, person.LastFollowUpAtUtc,
             await PrivacyAsync(personId, ct).ConfigureAwait(false),
             capabilities,
-            // D-07: payment state is a separate, permissioned summary; the finance slice fills it in.
-            capabilities.CanReadPaymentSummary ? new PaymentSummaryDto(false, null, "finance.not-yet-available") : null);
+            // D-07: payment state is a separate, permissioned summary derived from obligations.
+            capabilities.CanReadPaymentSummary
+                ? new PaymentSummaryDto(await services.GetRequiredService<ComMP.Application.Finance.FinanceService>()
+                    .SummaryForPersonAsync(personId, ct).ConfigureAwait(false))
+                : null);
     }
 
     /// <summary>Registers a person (lead) at a branch where the caller holds People.Update (PEOPLE-01).</summary>
