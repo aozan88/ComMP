@@ -9,3 +9,6 @@ export const theme = getTheme(extra.product);
 export const apiUrl = (extra.apiUrl ?? '').replace(/\/+$/, '');
 export const locale = defaultLocale(theme.key);
 export const t = translator(locale);
+
+/** Organization time zone for rendering (storage is UTC); demo configuration per D-15. */
+export const timeZone = theme.key === 'af' ? 'Europe/Istanbul' : 'Europe/Berlin';
