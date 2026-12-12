@@ -1,55 +1,52 @@
-import { getSystemStatus, type SystemStatus } from '@commp/api-client';
-import { useCallback, useEffect, useState } from 'react';
+import { getSystemStatus, unwrap } from '@commp/api-client';
 import { Text } from 'react-native';
 import { api } from '../../src/client';
-import { apiUrl, t, theme } from '../../src/product';
-import { Card, ErrorText, Loading, Muted, Screen, SectionTitle, Title } from '../../src/ui';
+import { ContentCard } from '../../src/content/ContentCard';
+import { orderFeed } from '../../src/content/logic';
+import { t, theme } from '../../src/product';
+import { useLoad } from '../../src/useLoad';
+import { Loading, LoadError, Muted, Screen, SectionTitle } from '../../src/ui';
 
-type State = { kind: 'loading' } | { kind: 'ok'; status: SystemStatus } | { kind: 'error'; message: string };
-
+/** Guest-first home: the daily quote, then the app feed (slice F). */
 export default function Home() {
-  const [state, setState] = useState<State>({ kind: 'loading' });
+  const feed = useLoad((signal) => api.GET('/api/content/feed', { params: { query: { channel: 'App', take: 30 } }, signal }).then(unwrap));
+  const status = useLoad((signal) => getSystemStatus(api, signal));
 
-  const load = useCallback((signal?: AbortSignal) => {
-    getSystemStatus(api, signal)
-      .then((status) => setState({ kind: 'ok', status }))
-      .catch((error: unknown) => {
-        if (!signal?.aborted) {
-          setState({ kind: 'error', message: error instanceof Error ? error.message : String(error) });
-        }
-      });
-  }, []);
+  const refresh = () => {
+    feed.reload();
+    status.reload();
+  };
 
-  useEffect(() => {
-    const controller = new AbortController();
-    load(controller.signal);
-    return () => controller.abort();
-  }, [load]);
-
-  const healthy = state.kind === 'ok' && state.status.productKey === theme.key && state.status.status === 'Healthy';
+  const ordered = feed.state.kind === 'ok' ? orderFeed(feed.state.data) : null;
 
   return (
-    <Screen refreshing={state.kind === 'loading'} onRefresh={() => { setState({ kind: 'loading' }); load(); }}>
-      <Title>{theme.displayName}</Title>
-      <Muted>{theme.tagline}</Muted>
+    <Screen refreshing={false} onRefresh={refresh}>
+      {feed.state.kind === 'loading' && <Loading />}
+      {feed.state.kind === 'error' && <LoadError onRetry={feed.reload} />}
+      {ordered && (
+        <>
+          {ordered.quote && (
+            <>
+              <SectionTitle>{t('feed.today')}</SectionTitle>
+              <ContentCard item={ordered.quote} />
+            </>
+          )}
+          {ordered.rest.length > 0 && <SectionTitle>{t('feed.latest')}</SectionTitle>}
+          {ordered.rest.map((item) => (
+            <ContentCard key={item.id} item={item} />
+          ))}
+          {!ordered.quote && ordered.rest.length === 0 && <Muted>{t('feed.empty')}</Muted>}
+        </>
+      )}
 
-      <SectionTitle>{t('home.status')}</SectionTitle>
-      <Card accent={healthy ? theme.colors.success : theme.colors.danger}>
-        {state.kind === 'loading' && <Loading />}
-        {state.kind === 'error' && (
-          <ErrorText>
-            {t('home.apiUnreachable')} ({apiUrl}): {state.message}
-          </ErrorText>
-        )}
-        {state.kind === 'ok' && (
-          <>
-            {state.status.productKey !== theme.key && <ErrorText>{t('home.wrongProduct')}</ErrorText>}
-            <Text>API: {state.status.displayName} · {state.status.status}</Text>
-            <Text>Database: {state.status.database}</Text>
-            <Text>Version: {state.status.version}</Text>
-          </>
-        )}
-      </Card>
+      {/* Small diagnostics line for demos: which API and product this build talks to. */}
+      <Text style={{ color: theme.colors.muted, fontSize: 12, marginTop: 16 }}>
+        {status.state.kind === 'ok'
+          ? `${status.state.data.displayName} · ${status.state.data.status} · v${status.state.data.version}${status.state.data.productKey !== theme.key ? ` · ${t('home.wrongProduct')}` : ''}`
+          : status.state.kind === 'error'
+            ? t('home.apiUnreachable')
+            : ''}
+      </Text>
     </Screen>
   );
 }
