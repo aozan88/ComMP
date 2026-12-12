@@ -75,3 +75,10 @@ fieldset.chips legend { font-size: 0.9rem; color: var(--color-muted); }
 td.due { color: var(--color-danger); font-weight: 600; }
 li.followup { border-bottom: 1px solid #eee; padding-bottom: 0.5rem; }
 .restricted { background: #fff6e0; border-left: 3px solid var(--color-accent); padding: 0.35rem 0.5rem; margin-top: 0.25rem; }
+
+/* Slice D: events and courses */
+.content:has(.event-grid) { max-width: 72rem; }
+.event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1rem; }
+.event-grid .card { margin-top: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.event-grid h3 { margin: 0; font-size: 1.05rem; }
+td.actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }

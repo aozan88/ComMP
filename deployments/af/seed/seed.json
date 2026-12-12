@@ -236,5 +236,119 @@
         }
       ]
     }
+  ],
+  "courses": [
+    {
+      "key": "tai-chi",
+      "title": "Tai Chi Başlangıç",
+      "description": "Nefes, denge ve dikkat üzerine haftalık temel çalışma.",
+      "schedule": "Salı ve Perşembe 19:00–20:30",
+      "branch": "eskisehir",
+      "instructor": "burak",
+      "capacity": 16,
+      "startsInDays": -14,
+      "enrolments": [
+        "ayse"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "key": "seminer",
+      "type": "seminar",
+      "title": "Açık Felsefe Semineri: Bilgelik ve Gündelik Hayat",
+      "description": "Herkese açık tanışma semineri. Katılım ücretsizdir; yer sınırlı olduğu için başvurular onaylanır.",
+      "location": "Eskişehir Şubesi, Salon 1",
+      "branch": "eskisehir",
+      "startsInDays": 5,
+      "hour": 16,
+      "visibility": "Public",
+      "registrationMode": "RequestApproval",
+      "capacity": 40,
+      "createdBy": "burak",
+      "registrations": [
+        {
+          "person": "selin",
+          "status": "Requested"
+        },
+        {
+          "person": "emre",
+          "status": "Confirmed"
+        }
+      ]
+    },
+    {
+      "key": "atolye",
+      "type": "workshop",
+      "title": "Üyelere Özel Atölye: Stoacı Pratikler",
+      "location": "Eskişehir Şubesi",
+      "branch": "eskisehir",
+      "startsInDays": 9,
+      "hour": 15,
+      "visibility": "Private",
+      "registrationMode": "MemberOnly",
+      "capacity": 20,
+      "createdBy": "burak",
+      "registrations": [
+        {
+          "person": "ayse",
+          "status": "Confirmed"
+        }
+      ]
+    },
+    {
+      "key": "aksam-yemegi",
+      "type": "custom",
+      "title": "Referansla Katılımlı Akşam Yemeği",
+      "description": "Davetle katılınan sohbet yemeği.",
+      "location": "Eskişehir",
+      "branch": "eskisehir",
+      "startsInDays": 12,
+      "hour": 17,
+      "visibility": "Referral",
+      "registrationMode": "InviteOnly",
+      "capacity": 12,
+      "createdBy": "mehmet",
+      "registrations": [
+        {
+          "person": "ayse",
+          "status": "Invited"
+        }
+      ]
+    },
+    {
+      "key": "gonullu",
+      "type": "custom",
+      "title": "GEA Gönüllü Ağaçlandırma Günü",
+      "location": "Kentpark",
+      "subOrganization": "gea",
+      "startsInDays": 15,
+      "hour": 7,
+      "durationHours": 4,
+      "visibility": "Private",
+      "registrationMode": "Open",
+      "capacity": 30,
+      "createdBy": "elif",
+      "registrations": []
+    },
+    {
+      "key": "tai-chi-acik-ders",
+      "type": "training",
+      "title": "Tai Chi Açık Ders",
+      "branch": "eskisehir",
+      "course": "tai-chi",
+      "startsInDays": 3,
+      "hour": 16,
+      "visibility": "Public",
+      "registrationMode": "Open",
+      "capacity": 2,
+      "createdBy": "burak",
+      "registrations": [
+        {
+          "person": "ayse",
+          "status": "Confirmed"
+        }
+      ]
+    }
   ]
 }

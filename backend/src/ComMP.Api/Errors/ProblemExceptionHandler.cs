@@ -19,6 +19,7 @@ internal sealed class ProblemExceptionHandler(IProblemDetailsService problems) :
             ForbiddenException f => (StatusCodes.Status403Forbidden, f.Message, "forbidden"),
             NotFoundException n => (StatusCodes.Status404NotFound, n.Message, "not_found"),
             DomainException d when d.Code == "conflict" => (StatusCodes.Status409Conflict, d.Message, d.Code),
+            DomainException d when d.Code == "not_eligible" => (StatusCodes.Status403Forbidden, d.Message, d.Code),
             DomainException d => (StatusCodes.Status400BadRequest, d.Message, d.Code),
             _ => (0, string.Empty, string.Empty),
         };

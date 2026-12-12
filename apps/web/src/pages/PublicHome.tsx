@@ -1,5 +1,6 @@
 import { theme } from '../env';
 import { StatusCard } from '../StatusCard';
+import { EventCards } from './events/EventCards';
 
 export function PublicHome() {
   return (
@@ -8,6 +9,7 @@ export function PublicHome() {
         <h1>{theme.displayName}</h1>
         <p>{theme.tagline}</p>
       </section>
+      <EventCards />
       <StatusCard />
     </>
   );
