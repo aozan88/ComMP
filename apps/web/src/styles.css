@@ -62,3 +62,16 @@ ul.list li { padding: 0.35rem 0; border-bottom: 1px solid #eee; }
 .table { width: 100%; border-collapse: collapse; background: var(--color-surface); }
 .table th, .table td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid #eee; vertical-align: top; }
 h3 { font-size: 0.95rem; margin: 1rem 0 0.25rem; }
+
+/* Slice C: people */
+.content:has(.filters), .content:has(.followup), .content:has(.grid2) { max-width: 72rem; }
+.filters { justify-content: flex-start; flex-wrap: wrap; margin: 1rem 0; }
+.row.start { justify-content: flex-start; }
+label.inline { flex-direction: row; align-items: center; gap: 0.35rem; color: var(--color-text); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem; }
+textarea { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid #c9c9c9; border-radius: calc(var(--radius) / 2); color: var(--color-text); }
+fieldset.chips { border: 1px solid #e3e3e3; border-radius: calc(var(--radius) / 2); display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+fieldset.chips legend { font-size: 0.9rem; color: var(--color-muted); }
+td.due { color: var(--color-danger); font-weight: 600; }
+li.followup { border-bottom: 1px solid #eee; padding-bottom: 0.5rem; }
+.restricted { background: #fff6e0; border-left: 3px solid var(--color-accent); padding: 0.35rem 0.5rem; margin-top: 0.25rem; }

@@ -37,6 +37,31 @@ public sealed class SeedPerson
 
     public List<SeedRelationship> Relationships { get; init; } = [];
     public List<SeedRole> Roles { get; init; } = [];
+
+    /// <summary>Branch key that registered a lead who has no relationship yet.</summary>
+    public string? RegisteredBranch { get; init; }
+
+    public string? Source { get; init; }
+
+    /// <summary>Key of the staff member responsible for following up.</summary>
+    public string? Responsible { get; init; }
+
+    public List<SeedFollowUp> FollowUps { get; init; } = [];
+}
+
+/// <summary>A follow-up recorded <see cref="DaysAgo"/> days before seeding; dates stay relative so the demo always looks current.</summary>
+public sealed class SeedFollowUp
+{
+    public required string Author { get; init; }
+    public int DaysAgo { get; init; }
+    public string? Engagement { get; init; }
+    public string? ParticipationTendency { get; init; }
+    public string? DevelopmentStage { get; init; }
+    public string? Action { get; init; }
+    public List<string> Observations { get; init; } = [];
+    public int? NextInDays { get; init; }
+    public required string Summary { get; init; }
+    public string? PrivateNote { get; init; }
 }
 
 public sealed class SeedRelationship
