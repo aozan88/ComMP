@@ -9,6 +9,57 @@ public sealed class SeedFile
     public List<SeedPerson> People { get; init; } = [];
     public List<SeedCourse> Courses { get; init; } = [];
     public List<SeedEvent> Events { get; init; } = [];
+    public SeedFinance? Finance { get; init; }
+}
+
+public sealed class SeedFinance
+{
+    public List<SeedAccount> Accounts { get; init; } = [];
+    public List<SeedPurpose> Purposes { get; init; } = [];
+    public List<SeedPlan> Plans { get; init; } = [];
+    public List<SeedObligation> Obligations { get; init; } = [];
+}
+
+public sealed class SeedAccount
+{
+    public required string Key { get; init; }
+    public required string Name { get; init; }
+    public required string LegalRecipient { get; init; }
+    public required string Currency { get; init; }
+}
+
+public sealed class SeedPurpose
+{
+    public required string Key { get; init; }
+    public required string Name { get; init; }
+    public required string Category { get; init; }
+    public required string Account { get; init; }
+    public string? SubOrganization { get; init; }
+}
+
+public sealed class SeedPlan
+{
+    public required string Key { get; init; }
+    public required string Purpose { get; init; }
+    public required string Name { get; init; }
+    public decimal Amount { get; init; }
+    public required string Currency { get; init; }
+    public string Recurrence { get; init; } = "Monthly";
+    public string? Course { get; init; }
+}
+
+public sealed class SeedObligation
+{
+    public required string Key { get; init; }
+    public required string Person { get; init; }
+    public required string Plan { get; init; }
+
+    /// <summary>Due date relative to the seeding day; negative is in the past.</summary>
+    public int DueInDays { get; init; }
+
+    /// <summary>Cash, Pos or BankTransfer: seeds a paid obligation with a staff-recorded payment.</summary>
+    public string? PaidBy { get; init; }
+    public string? RecordedBy { get; init; }
 }
 
 public sealed class SeedCourse

@@ -37,7 +37,7 @@ public static class RoleCatalog
             // Owner is distinct from OrgAdmin: governance, oversight and role delegation.
             [PermissionRole.Owner] = Set(
                 Permissions.OrganizationManage, Permissions.RolesManage, Permissions.AuditRead, Permissions.BranchSwitch,
-                Permissions.PeopleRead, Permissions.FinanceRead),
+                Permissions.PeopleRead, Permissions.FinanceRead, Permissions.PeoplePaymentSummaryRead),
         }.ToFrozenDictionary();
 
     public static IReadOnlySet<string> PermissionsOf(PermissionRole role) => Bundles[role];

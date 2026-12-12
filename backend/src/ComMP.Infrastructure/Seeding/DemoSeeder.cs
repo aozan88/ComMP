@@ -5,6 +5,7 @@ using System.Text.Json;
 using ComMP.Application.Platform;
 using ComMP.Domain.Courses;
 using ComMP.Domain.Events;
+using ComMP.Domain.Finance;
 using ComMP.Domain.IdentityAccess;
 using ComMP.Domain.Organization;
 using ComMP.Domain.People;
@@ -176,6 +177,54 @@ public sealed partial class DemoSeeder(CommpDbContext db, IOptions<ProductOption
 
                 db.EventRegistrations.Add(new EventRegistration(Id(key, "registration", $"{e.Key}:{r.Person}"), eventId, Id(key, "person", r.Person),
                     status, now, status == RegistrationStatus.Invited ? Id(key, "person", e.CreatedBy) : null));
+            }
+        }
+
+        if (seed.Finance is { } fin)
+        {
+            foreach (var a in fin.Accounts)
+            {
+                var id = Id(key, "account-fin", a.Key);
+                await AddIfMissing(db.FinancialAccounts, id, () => new FinancialAccount(id, orgId, a.Name, a.LegalRecipient, a.Currency), ct).ConfigureAwait(false);
+            }
+
+            foreach (var p in fin.Purposes)
+            {
+                var id = Id(key, "purpose", p.Key);
+                await AddIfMissing(db.FinancialPurposes, id, () => new FinancialPurpose(id, orgId, p.SubOrganization is null ? null : subs[p.SubOrganization],
+                    p.Key, p.Name, Enum.Parse<PurposeCategory>(p.Category), Id(key, "account-fin", p.Account)), ct).ConfigureAwait(false);
+            }
+
+            var plans = new Dictionary<string, SeedPlan>(StringComparer.Ordinal);
+            foreach (var p in fin.Plans)
+            {
+                plans[p.Key] = p;
+                var id = Id(key, "plan", p.Key);
+                await AddIfMissing(db.DuesPlans, id, () => new DuesPlan(id, Id(key, "purpose", p.Purpose), p.Name, p.Amount, p.Currency,
+                    Enum.Parse<Recurrence>(p.Recurrence), today.AddYears(-1), null, p.Course is null ? null : Id(key, "course", p.Course)), ct).ConfigureAwait(false);
+            }
+
+            foreach (var o in fin.Obligations)
+            {
+                var id = Id(key, "obligation", o.Key);
+                if (db.Obligations.Local.Any(x => x.Id == id) || await db.Obligations.AnyAsync(x => x.Id == id, ct).ConfigureAwait(false))
+                {
+                    continue;
+                }
+
+                var plan = plans[o.Plan];
+                var dueOn = today.AddDays(o.DueInDays);
+                var obligation = new Obligation(id, orgId, Id(key, "person", o.Person), Id(key, "purpose", plan.Purpose), Id(key, "plan", o.Plan),
+                    $"{plan.Name} · {dueOn:yyyy-MM}", plan.Amount, plan.Currency, dueOn, now);
+                db.Obligations.Add(obligation);
+                if (o.PaidBy is not null)
+                {
+                    var txId = Id(key, "transaction", o.Key);
+                    var paidAt = new DateTimeOffset(dueOn.AddDays(-1).ToDateTime(new TimeOnly(10, 0)), TimeSpan.Zero);
+                    db.PaymentTransactions.Add(new PaymentTransaction(txId, orgId, obligation.PersonId, TransactionKind.Payment, Enum.Parse<PaymentMethod>(o.PaidBy),
+                        plan.Amount, plan.Currency, paidAt, null, null, null, o.RecordedBy is null ? null : Id(key, "person", o.RecordedBy), $"DEMO-{o.Key}"));
+                    db.PaymentAllocations.Add(new PaymentAllocation(Id(key, "allocation", o.Key), txId, id, obligation.Allocate(plan.Amount, plan.Currency)));
+                }
             }
         }
 

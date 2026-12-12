@@ -41,6 +41,11 @@ public abstract class SeededApi : IAsyncLifetime
 
     public void TrackCourse(Guid courseId) => _courses.Add(courseId);
 
+    private readonly System.Collections.Concurrent.ConcurrentBag<Guid> _obligations = [];
+
+    /// <summary>Marks an obligation created by a test; it and its payments are deleted at the end.</summary>
+    public void TrackObligation(Guid obligationId) => _obligations.Add(obligationId);
+
     public async ValueTask DisposeAsync()
     {
         using (var cleanup = Factory.Services.CreateScope())
@@ -52,6 +57,19 @@ public abstract class SeededApi : IAsyncLifetime
                 .ToListAsync();
             guests.ForEach(_created.Add);
             await db.Events.Where(e => events.Contains(e.Id)).ExecuteDeleteAsync();
+            var obligations = _obligations.ToList();
+            var attempts = await db.PaymentAttempts.Where(a => obligations.Contains(a.ObligationId)).Select(a => a.Id).ToListAsync();
+            var txs = await db.PaymentAllocations.Where(a => obligations.Contains(a.ObligationId)).Select(a => a.TransactionId).ToListAsync();
+            await db.PaymentAllocations.Where(a => obligations.Contains(a.ObligationId) || txs.Contains(a.TransactionId)).ExecuteDeleteAsync();
+            await db.PaymentTransactions.Where(t => txs.Contains(t.Id) || (t.AttemptId != null && attempts.Contains(t.AttemptId.Value))).ExecuteDeleteAsync();
+            foreach (var attempt in attempts)
+            {
+                var needle = attempt.ToString();
+                await db.WebhookDeliveries.Where(d => d.Payload != null && d.Payload.Contains(needle)).ExecuteDeleteAsync();
+            }
+
+            await db.PaymentAttempts.Where(a => attempts.Contains(a.Id)).ExecuteDeleteAsync();
+            await db.Obligations.Where(o => obligations.Contains(o.Id)).ExecuteDeleteAsync();
             var courses = _courses.ToList();
             await db.Courses.Where(c => courses.Contains(c.Id)).ExecuteDeleteAsync();
         }

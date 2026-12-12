@@ -142,7 +142,7 @@ public sealed class PeopleTests(AfApi api) : IClassFixture<AfApi>, IAsyncLifetim
         // Owner can read the person but not restricted notes.
         var ownerCard = (await deniz.GetFromJsonAsync<PersonCardDto>($"/api/people/{person}", Ct))!;
         Assert.False(ownerCard.Capabilities.CanReadRestrictedNotes);
-        Assert.Null(ownerCard.PaymentSummary);
+        Assert.NotNull(ownerCard.PaymentSummary); // Owner holds Finance.Read and People.PaymentSummary.Read (D-07)
         Assert.Equal(HttpStatusCode.Forbidden,
             (await deniz.GetAsync($"/api/people/{person}/follow-ups/{followUp.Id}/private-note", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await deniz.PostAsJsonAsync($"/api/people/{person}/follow-ups", new RecordFollowUpRequest(

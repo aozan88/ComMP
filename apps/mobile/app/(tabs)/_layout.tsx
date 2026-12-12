@@ -17,6 +17,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: t('tab.home'), headerTitle: theme.displayName }} />
       <Tabs.Screen name="events" options={{ title: t('tab.events') }} />
+      <Tabs.Screen name="payments" options={{ title: t('tab.payments') }} />
       <Tabs.Screen name="profile" options={{ title: t('tab.profile') }} />
     </Tabs>
   );
