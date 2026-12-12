@@ -28,6 +28,10 @@ dotnet tool restore --tool-manifest backend/dotnet-tools.json
 dotnet run --project backend/src/ComMP.Api --launch-profile af -- migrate
 dotnet run --project backend/src/ComMP.Api --launch-profile budox -- migrate
 
+# Load the synthetic demo data (safe to re-run)
+dotnet run --project backend/src/ComMP.Api --launch-profile af -- seed
+dotnet run --project backend/src/ComMP.Api --launch-profile budox -- seed
+
 # Run the API (AF on http://localhost:5080, Budox on http://localhost:5081)
 dotnet run --project backend/src/ComMP.Api --launch-profile af       # or budox
 
@@ -37,7 +41,27 @@ pnpm --filter web dev:af                   # http://localhost:5173  (dev:budox -
 
 Check the API: `http://localhost:5080/health/ready`, `http://localhost:5080/api/system/status`, OpenAPI at `http://localhost:5080/openapi/v1.json`.
 
-Local connection strings (throwaway passwords, local only) are in `deployments/<product>/appsettings/appsettings.Development.json`. Staging and production pass `ConnectionStrings__Default` (runtime role) and `ConnectionStrings__Migrations` (owner role) as environment variables or `dotnet user-secrets`; never commit real credentials.
+### Demo accounts (Development)
+
+Sign in at `/login` with one of these addresses. In Development the 6-digit code is printed in the API console (`[DEV OTP] …`) and returned by `GET /api/dev/otp?contact=<address>`; neither exists outside Development.
+
+| Product | Address | Relationship | Permission role |
+|---|---|---|---|
+| AF | `ayse@af.example.test` | Member (Eskişehir) + GEA Volunteer | none |
+| AF | `mehmet@af.example.test` | Member | BranchAdmin, Eskişehir |
+| AF | `zeynep@af.example.test` | Member | Editor, organization |
+| AF | `can@af.example.test` | Volunteer | Finance, organization |
+| AF | `elif@af.example.test` | Member | OrgAdmin |
+| AF | `burak@af.example.test` | Volunteer | Instructor + EventManager, Eskişehir |
+| AF | `deniz@af.example.test` | Member | Owner |
+| AF | `sysadmin@af.example.test` | — | Sysadmin |
+| Budox | `anna@budox.example.test` | Member | OrgAdmin |
+| Budox | `jonas@budox.example.test` | Member | BranchAdmin |
+| Budox | `lena@budox.example.test` | — | Instructor |
+| Budox | `paul@budox.example.test` | Member | Finance |
+| Budox | `mert@budox.example.test` | Member | none |
+
+Local connection strings and auth keys (throwaway values, local only) are in `deployments/<product>/appsettings/appsettings.Development.json`. Staging and production pass `ConnectionStrings__Default` (runtime role), `ConnectionStrings__Migrations` (owner role), `Auth__SigningKey` and `Auth__HashKey` as environment variables or `dotnet user-secrets`; the API refuses to start outside Development with the `dev-` keys. Never commit real credentials.
 
 ### Mobile (Android)
 

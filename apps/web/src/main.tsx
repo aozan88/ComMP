@@ -4,7 +4,12 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import { theme } from './env';
 import { Layout } from './Layout';
 import { AdminHome } from './pages/AdminHome';
+import { AccessAdmin } from './pages/admin/AccessAdmin';
+import { AuditLog } from './pages/admin/AuditLog';
+import { RequireSession } from './pages/admin/RequireSession';
+import { Login } from './pages/Login';
 import { PublicHome } from './pages/PublicHome';
+import { SessionProvider } from './session';
 import './styles.css';
 
 document.title = theme.displayName;
@@ -17,13 +22,39 @@ root.style.setProperty('--font', theme.fontFamily);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<PublicHome />} />
-          <Route path="admin" element={<AdminHome />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <SessionProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<PublicHome />} />
+            <Route path="login" element={<Login />} />
+            <Route
+              path="admin"
+              element={
+                <RequireSession>
+                  <AdminHome />
+                </RequireSession>
+              }
+            />
+            <Route
+              path="admin/access"
+              element={
+                <RequireSession>
+                  <AccessAdmin />
+                </RequireSession>
+              }
+            />
+            <Route
+              path="admin/audit"
+              element={
+                <RequireSession>
+                  <AuditLog />
+                </RequireSession>
+              }
+            />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </SessionProvider>
   </StrictMode>,
 );

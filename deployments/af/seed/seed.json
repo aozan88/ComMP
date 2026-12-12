@@ -1,0 +1,60 @@
+{
+  "//": "Synthetic demo data for ComMP-AF. Every person, e-mail and phone number is fictional (example.test). Safe to re-run.",
+  "organization": { "name": "Aktiffelsefe", "slug": "aktiffelsefe", "timeZone": "Europe/Istanbul" },
+  "branches": [
+    { "key": "eskisehir", "name": "Eskişehir", "city": "Eskişehir" }
+  ],
+  "subOrganizations": [
+    { "key": "gea", "name": "GEA" }
+  ],
+  "people": [
+    {
+      "key": "ayse", "givenName": "Ayşe", "familyName": "Demo", "email": "ayse@af.example.test", "account": true,
+      "relationships": [
+        { "type": "Member", "defaultBranch": "eskisehir" },
+        { "type": "Volunteer", "subOrganization": "gea" }
+      ]
+    },
+    {
+      "key": "mehmet", "givenName": "Mehmet", "familyName": "Örnek", "email": "mehmet@af.example.test", "account": true,
+      "relationships": [ { "type": "Member", "defaultBranch": "eskisehir" } ],
+      "roles": [ { "role": "BranchAdmin", "scope": "Branch", "scopeKey": "eskisehir" } ]
+    },
+    {
+      "key": "zeynep", "givenName": "Zeynep", "familyName": "Deneme", "email": "zeynep@af.example.test", "account": true,
+      "relationships": [ { "type": "Member", "defaultBranch": "eskisehir" } ],
+      "roles": [ { "role": "Editor", "scope": "Organization" } ]
+    },
+    {
+      "key": "can", "givenName": "Can", "familyName": "Test", "email": "can@af.example.test", "account": true,
+      "relationships": [ { "type": "Volunteer", "defaultBranch": "eskisehir" } ],
+      "roles": [ { "role": "Finance", "scope": "Organization" } ]
+    },
+    {
+      "key": "elif", "givenName": "Elif", "familyName": "Örnekoğlu", "email": "elif@af.example.test", "account": true,
+      "relationships": [ { "type": "Member", "defaultBranch": "eskisehir" } ],
+      "roles": [ { "role": "OrgAdmin", "scope": "Organization" } ]
+    },
+    {
+      "key": "burak", "givenName": "Burak", "familyName": "Denemeci", "email": "burak@af.example.test", "account": true,
+      "relationships": [ { "type": "Volunteer", "defaultBranch": "eskisehir" } ],
+      "roles": [
+        { "role": "Instructor", "scope": "Branch", "scopeKey": "eskisehir" },
+        { "role": "EventManager", "scope": "Branch", "scopeKey": "eskisehir" }
+      ]
+    },
+    {
+      "key": "deniz", "givenName": "Deniz", "familyName": "Kurucu", "email": "deniz@af.example.test", "account": true,
+      "relationships": [ { "type": "Member", "defaultBranch": "eskisehir" } ],
+      "roles": [ { "role": "Owner", "scope": "Organization" } ]
+    },
+    {
+      "key": "sistem", "givenName": "Sistem", "familyName": "Yönetici", "email": "sysadmin@af.example.test", "account": true,
+      "roles": [ { "role": "Sysadmin", "scope": "Organization" } ]
+    },
+    {
+      "key": "selin", "givenName": "Selin", "familyName": "Misafir", "phone": "+90 555 000 00 01",
+      "relationships": [ { "type": "Attendant", "defaultBranch": "eskisehir" } ]
+    }
+  ]
+}
