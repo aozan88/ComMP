@@ -4,5 +4,10 @@
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- D-30: use cases query EF Core directly through IAppDbContext; no generic repositories. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ComMP.UnitTests" />
   </ItemGroup>
 </Project>

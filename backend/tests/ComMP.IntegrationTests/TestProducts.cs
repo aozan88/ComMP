@@ -32,16 +32,28 @@ internal static class TestProducts
         {
             builder.UseEnvironment("Development");
             builder.UseSetting("COMMP_PRODUCT", product);
-            if (overrides is not null)
+            builder.UseSetting("RateLimiting:AuthPerMinute", "100000");
+            builder.ConfigureAppConfiguration((_, config) =>
             {
-                builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(overrides));
-            }
+                config.AddInMemoryCollection(new Dictionary<string, string?> { ["Auth:OtpRequestsPer15Minutes"] = "10000" });
+                if (overrides is not null)
+                {
+                    config.AddInMemoryCollection(overrides);
+                }
+            });
         });
 
     public static async Task MigrateAsync(WebApplicationFactory<Program> factory)
     {
         using var scope = factory.Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<DatabaseMigrator>().MigrateAsync(TestContext.Current.CancellationToken);
+    }
+
+    public static async Task SeedAsync(WebApplicationFactory<Program> factory, string product)
+    {
+        using var scope = factory.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<ComMP.Infrastructure.Seeding.DemoSeeder>()
+            .SeedAsync(Path.Combine(RepoRoot, "deployments", product, "seed", "seed.json"), TestContext.Current.CancellationToken);
     }
 
     private static string FindRepoRoot()
