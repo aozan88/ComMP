@@ -1,0 +1,54 @@
+name: EAS build (Android)
+
+# Starts Android builds on Expo's build service (EAS) from GitHub, so nobody needs
+# a local Android toolchain. Manual only: Actions → "EAS build (Android)" → Run workflow.
+# Needs the repository secret EXPO_TOKEN (an Expo access token of the account that owns
+# both EAS projects). Each product is its own EAS project and app (D-16, O-1).
+
+on:
+  workflow_dispatch:
+    inputs:
+      product:
+        description: Which app
+        type: choice
+        options: [both, af, budox]
+        default: both
+      profile:
+        description: EAS build profile (see apps/mobile/eas.json)
+        type: choice
+        options: [preview, development]
+        default: preview
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        product: [af, budox]
+    steps:
+      - name: Skip the product that was not chosen
+        id: pick
+        run: echo "run=${{ inputs.product == 'both' || inputs.product == matrix.product }}" >> "$GITHUB_OUTPUT"
+      - if: steps.pick.outputs.run == 'true'
+        uses: actions/checkout@v4
+      - if: steps.pick.outputs.run == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.pick.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.pick.outputs.run == 'true'
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - if: steps.pick.outputs.run == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Queue the build (the APK link appears on expo.dev when it finishes)
+        if: steps.pick.outputs.run == 'true'
+        working-directory: apps/mobile
+        run: eas build --platform android --profile ${{ inputs.profile }}-${{ matrix.product }} --non-interactive --no-wait
