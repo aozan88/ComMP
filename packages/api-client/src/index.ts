@@ -1,14 +1,67 @@
-import createClient from 'openapi-fetch';
+import createClient, { type ClientOptions, type Middleware } from 'openapi-fetch';
 import type { components, paths } from './schema';
 
 export type { components, paths } from './schema';
-export type SystemStatus = components['schemas']['SystemStatus'];
+export type { Middleware } from 'openapi-fetch';
+
+type Schemas = components['schemas'];
+export type SystemStatus = Schemas['SystemStatus'];
+export type TokenResponse = Schemas['TokenResponse'];
+export type Me = Schemas['MeDto'];
+export type Relationship = Schemas['RelationshipDto'];
+export type RoleAssignment = Schemas['RoleAssignmentDto'];
+export type AuthorizedBranch = Schemas['AuthorizedBranchDto'];
+export type OrganizationStructure = Schemas['OrganizationStructureDto'];
+export type PersonSummary = Schemas['PersonSummaryDto'];
+export type PersonAccess = Schemas['PersonAccessDto'];
+export type AuditEvent = Schemas['AuditEventDto'];
+
+/** Permission roles (O-2). Relationships (Attendant, Member, Volunteer) are not roles. */
+export const permissionRoles = [
+  'Instructor',
+  'Editor',
+  'EventManager',
+  'Finance',
+  'BranchAdmin',
+  'OrgAdmin',
+  'Sysadmin',
+  'Owner',
+] as const;
+export type PermissionRole = (typeof permissionRoles)[number];
+
+export const scopeKinds = ['Organization', 'Branch', 'SubOrganization', 'Course', 'Event'] as const;
+export type ScopeKind = (typeof scopeKinds)[number];
+
+/** Browsers send this header on cookie-based refresh and logout (CSRF guard). */
+export const webClientHeader = { 'X-Commp-Client': 'web' } as const;
 
 export type ApiClient = ReturnType<typeof createApiClient>;
 
-/** Creates a client for one product's API. The base URL is that product's API, never the other one's. */
-export function createApiClient(baseUrl: string, fetchImpl?: typeof fetch) {
-  return createClient<paths>({ baseUrl: baseUrl.replace(/\/+$/, ''), fetch: fetchImpl });
+/**
+ * Creates a client for one product's API. The base URL is that product's API, never the other one's.
+ * `init` passes fetch defaults such as `credentials: 'include'` for the web refresh cookie.
+ */
+export function createApiClient(baseUrl: string, fetchImpl?: typeof fetch, init?: Omit<ClientOptions, 'baseUrl' | 'fetch'>) {
+  return createClient<paths>({ ...init, baseUrl: baseUrl.replace(/\/+$/, ''), fetch: fetchImpl });
+}
+
+/** Error with the HTTP status and the problem-details body, when the API returns one. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly problem?: { title?: string; code?: string },
+  ) {
+    super(problem?.title ?? `HTTP ${status}`);
+    this.name = 'ApiError';
+  }
+}
+
+/** Unwraps an openapi-fetch result: returns data or throws ApiError. */
+export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
+  if (!result.response.ok) {
+    throw new ApiError(result.response.status, (result.error ?? undefined) as { title?: string; code?: string } | undefined);
+  }
+  return result.data as T;
 }
 
 export async function getSystemStatus(client: ApiClient, signal?: AbortSignal): Promise<SystemStatus> {

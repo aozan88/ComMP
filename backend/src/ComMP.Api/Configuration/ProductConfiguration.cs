@@ -14,6 +14,10 @@ internal static class ProductConfiguration
 
     private static readonly string[] KnownKeys = ["af", "budox"];
 
+    /// <summary>Folder of the selected product: deployments/{product}.</summary>
+    public static string ProductDirectory(IConfiguration configuration, string contentRoot) =>
+        Path.Combine(ResolveDeploymentsDir(configuration[DeploymentsDirVariable], contentRoot), configuration[ProductVariable]!.Trim().ToLowerInvariant());
+
     public static string AddProductConfiguration(this WebApplicationBuilder builder, string[] args)
     {
         var key = builder.Configuration[ProductVariable]?.Trim().ToLowerInvariant();

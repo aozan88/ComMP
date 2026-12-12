@@ -1,17 +1,42 @@
+using ComMP.Application.Common;
+using ComMP.Domain.Audit;
+using ComMP.Domain.IdentityAccess;
+using ComMP.Domain.Organization;
+using ComMP.Domain.People;
 using ComMP.Domain.Platform;
 using Microsoft.EntityFrameworkCore;
 
 namespace ComMP.Infrastructure.Persistence;
 
-public sealed class CommpDbContext(DbContextOptions<CommpDbContext> options) : DbContext(options)
+public sealed class CommpDbContext(DbContextOptions<CommpDbContext> options) : DbContext(options), IAppDbContext
 {
     public const string Schema = "commp";
 
     public DbSet<ProductInstance> ProductInstances => Set<ProductInstance>();
+    public DbSet<OrganizationUnit> Organizations => Set<OrganizationUnit>();
+    public DbSet<Branch> Branches => Set<Branch>();
+    public DbSet<SubOrganization> SubOrganizations => Set<SubOrganization>();
+    public DbSet<Person> People => Set<Person>();
+    public DbSet<ContactPoint> ContactPoints => Set<ContactPoint>();
+    public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
+    public DbSet<OrganizationMembership> Memberships => Set<OrganizationMembership>();
+    public DbSet<ScopedRoleAssignment> RoleAssignments => Set<ScopedRoleAssignment>();
+    public DbSet<BranchAccess> BranchAccesses => Set<BranchAccess>();
+    public DbSet<OtpChallenge> OtpChallenges => Set<OtpChallenge>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CommpDbContext).Assembly);
+        SnakeCase.Apply(modelBuilder);
+    }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(configurationBuilder);
+        // Enums are stored by name so the database stays readable and reordering cannot corrupt data.
+        configurationBuilder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(32);
     }
 }

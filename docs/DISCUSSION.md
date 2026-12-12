@@ -396,6 +396,7 @@ Two axes, never mixed:
 | D-26 | Content rule | — |
 | D-27 | Phase 2 gate | Real-data import |
 | D-29 | DECIDED (Phase 0) | — |
+| D-30 | DECIDED (slice B) | — |
 
 No PRODUCT item is open for Demo-1. Next step: Phase 0 skeleton, then stop at the `phase-0` gate (D-28).
 
@@ -414,4 +415,13 @@ Small choices made while building the skeleton; none changes a baseline decision
 - **API contract.** `packages/api-client/openapi.json` is checked against the running API by an integration test; the TypeScript schema is generated from it and CI fails on drift.
 - **Branding** lives in `packages/ui-tokens` (D-05); `deployments/<product>/branding` is not created until real assets exist.
 - **Local development connection strings** with throwaway passwords sit in `deployments/<product>/appsettings/appsettings.Development.json` so a clean clone runs without extra steps. The base `appsettings.json` of each product holds no connection string; a test checks this.
+
+### D-30 · TECH · DECIDED — Slice B implementation choices
+
+- **Use cases query EF Core directly.** `ComMP.Application` references `Microsoft.EntityFrameworkCore` and works through `IAppDbContext` (DbSets + SaveChanges), implemented by the Npgsql context in Infrastructure. This follows `CLAUDE_HANDOFF.md` §5 ("avoid generic repository abstractions that hide EF Core without benefit"). The architecture test still forbids Application → Infrastructure, Npgsql and ASP.NET Core.
+- **Permission catalog in code.** `RoleCatalog` maps each of the eight roles to permissions (`People.Read`, `Content.Edit`, …) and to the scope kinds it may be assigned at. Checks always name a permission and a scope (`AccessScope`), never a role. Organization scope covers its branches and sub-organizations; branch, sub-organization, course and event scopes cover only themselves. Relationships are never read by a permission check (O-2).
+- **Who may grant what.** Owner: every role except Sysadmin. OrgAdmin: every role except Owner, OrgAdmin and Sysadmin. BranchAdmin: Instructor and EventManager in its own branch. Nobody grants or revokes their own roles or branch access. Sysadmin has no people or finance permission.
+- **Authorized branches for the context switch** = default branches of active relationships ∪ granted branch access ∪ branches covered by valid role assignments. Branch access changes context only, never authority. Switches are audited.
+- **OTP sign-in (D-06 safeguards).** Codes are 6 digits, stored as HMAC hashes, single use, 10-minute expiry, 5 attempts, newest code closes older ones, 5 codes per contact per 15 minutes (200 in Development), an IP rate limit on `/api/auth/*`, and the same 202 answer for unknown contacts. Access tokens are 10-minute JWTs; refresh tokens rotate, are stored hashed, and reuse of a rotated token revokes the whole family. Web: refresh token only in an httpOnly, Secure, SameSite=Strict cookie scoped to `/api/auth`, plus a required `X-Commp-Client: web` header (forces a CORS preflight). Mobile: refresh token in the body, kept in `expo-secure-store`. The development OTP sender and `/api/dev/otp` exist only in Development; outside Development startup refuses `dev-` keys.
+- **Demo seed.** `dotnet run --project backend/src/ComMP.Api --launch-profile af -- seed` loads `deployments/<product>/seed/seed.json` with deterministic ids (safe to re-run; refused in Production). All people are fictional, adults only, on `example.test` addresses.
 

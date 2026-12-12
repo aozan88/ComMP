@@ -23,15 +23,15 @@ Mapping to the agreed demos (`DISCUSSION.md` D-14, D-23): **Demo-1** = Milestone
 
 ## Milestone 1 — Organization and access foundation
 
-- [ ] Organization, branch, sub-organization entities.
-- [ ] Person and user-account distinction (a person may exist without a login).
-- [ ] Relationships (Attendant, Member, Volunteer, with lifecycle state) and scoped permission-role assignments (Instructor, Editor, EventManager, Finance, BranchAdmin, OrgAdmin, Sysadmin, Owner) as separate records; no Student type (D-22).
-- [ ] Permission catalog and policy authorization.
-- [ ] Default branch and additional branch access.
-- [ ] Authorized branch context switch.
-- [ ] Audit events for role/scope changes.
-- [ ] Seed AF + GEA and Budox sample configurations.
-- [ ] Unit/integration tests for cross-scope denial, context switching and organization-wide views (D-13).
+- [x] Organization, branch, sub-organization entities.
+- [x] Person and user-account distinction (a person may exist without a login).
+- [x] Relationships (Attendant, Member, Volunteer, with lifecycle state) and scoped permission-role assignments (Instructor, Editor, EventManager, Finance, BranchAdmin, OrgAdmin, Sysadmin, Owner) as separate records; no Student type (D-22).
+- [x] Permission catalog and policy authorization.
+- [x] Default branch and additional branch access.
+- [x] Authorized branch context switch.
+- [x] Audit events for role/scope changes.
+- [x] Seed AF + GEA and Budox sample configurations.
+- [x] Unit/integration tests for cross-scope denial, context switching and organization-wide views (D-13).
 
 **Gate:** AF Member + GEA Volunteer works on one person and is denied content editing without an Editor role; Budox runs on its own infrastructure and database.
 

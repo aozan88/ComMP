@@ -48,11 +48,13 @@ jobs:
       - name: Test (unit, architecture, integration incl. OpenAPI contract)
         working-directory: backend
         run: dotnet test --configuration Release --no-build
-      - name: Migrate both products with the API's migrate command
+      - name: Migrate and seed both products with the API's commands
         working-directory: backend
         run: |
           COMMP_PRODUCT=af    ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/ComMP.Api --configuration Release --no-build --no-launch-profile -- migrate
           COMMP_PRODUCT=budox ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/ComMP.Api --configuration Release --no-build --no-launch-profile -- migrate
+          COMMP_PRODUCT=af    ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/ComMP.Api --configuration Release --no-build --no-launch-profile -- seed
+          COMMP_PRODUCT=budox ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/ComMP.Api --configuration Release --no-build --no-launch-profile -- seed
 
   frontend:
     runs-on: ubuntu-24.04

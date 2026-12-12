@@ -12,7 +12,8 @@ public sealed class LayerTests
     public static TheoryData<string, string[]> Rules => new()
     {
         { "Domain", ["ComMP.Application", "ComMP.Infrastructure", "ComMP.Api", "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore", "Npgsql"] },
-        { "Application", ["ComMP.Infrastructure", "ComMP.Api", "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore", "Npgsql"] },
+        // D-30: use cases may query EF Core through IAppDbContext, but never a provider or the infrastructure.
+        { "Application", ["ComMP.Infrastructure", "ComMP.Api", "Microsoft.EntityFrameworkCore.Infrastructure", "Microsoft.AspNetCore", "Npgsql"] },
         { "Infrastructure", ["ComMP.Api", "Microsoft.AspNetCore"] },
     };
 
