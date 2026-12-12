@@ -3,6 +3,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using ComMP.Application.Platform;
+using ComMP.Domain.Courses;
+using ComMP.Domain.Events;
 using ComMP.Domain.IdentityAccess;
 using ComMP.Domain.Organization;
 using ComMP.Domain.People;
@@ -66,6 +68,17 @@ public sealed partial class DemoSeeder(CommpDbContext db, IOptions<ProductOption
                     person.AddContact(ContactKind.Phone, p.Phone, isPrimary: p.Email is null);
                 }
 
+                if (p.RegisteredBranch is not null)
+                {
+                    person.RegisterAt(branches[p.RegisteredBranch]);
+                }
+
+                if (p.Source is not null || p.Responsible is not null)
+                {
+                    person.UpdateTracking(p.Source, DateOnly.FromDateTime(now.UtcDateTime).AddDays(-60),
+                        p.Responsible is null ? null : Id(key, "person", p.Responsible), null);
+                }
+
                 return person;
             }, ct).ConfigureAwait(false);
 
@@ -97,6 +110,72 @@ public sealed partial class DemoSeeder(CommpDbContext db, IOptions<ProductOption
                 var id = Id(key, "role", $"{p.Key}:{r.Role}:{r.Scope}:{r.ScopeKey}");
                 await AddIfMissing(db.RoleAssignments, id, () => new ScopedRoleAssignment(
                     id, personId, Enum.Parse<PermissionRole>(r.Role), orgId, scope, scopeId, now.AddDays(-1), null, null), ct).ConfigureAwait(false);
+            }
+        }
+
+        // Follow-ups after all people exist (authors and responsible staff are people too).
+        var today = DateOnly.FromDateTime(now.UtcDateTime);
+        foreach (var p in seed.People)
+        {
+            var personId = Id(key, "person", p.Key);
+            for (var i = 0; i < p.FollowUps.Count; i++)
+            {
+                var f = p.FollowUps[i];
+                var id = Id(key, "followup", $"{p.Key}:{i}");
+                if (db.FollowUps.Local.Any(e => e.Id == id) || await db.FollowUps.AnyAsync(e => e.Id == id, ct).ConfigureAwait(false))
+                {
+                    continue;
+                }
+
+                var contacted = today.AddDays(-f.DaysAgo);
+                var followUp = new FollowUp(id, personId, Id(key, "person", f.Author), branches.Values.FirstOrDefault(),
+                    now.AddDays(-f.DaysAgo), contacted, f.Engagement, f.ParticipationTendency, f.DevelopmentStage, f.Action,
+                    f.Observations, f.NextInDays is { } n ? contacted.AddDays(n) : null, f.Summary, f.PrivateNote);
+                db.FollowUps.Add(followUp);
+                var person = db.People.Local.FirstOrDefault(x => x.Id == personId)
+                    ?? await db.People.SingleAsync(x => x.Id == personId, ct).ConfigureAwait(false);
+                person.ApplyFollowUp(followUp);
+            }
+        }
+
+        foreach (var c in seed.Courses)
+        {
+            var courseId = Id(key, "course", c.Key);
+            await AddIfMissing(db.Courses, courseId, () => new Course(courseId, orgId, branches[c.Branch],
+                c.SubOrganization is null ? null : subs[c.SubOrganization], c.Title, c.Description, c.Schedule, today.AddDays(c.StartsInDays), null,
+                c.Capacity, c.Instructor is null ? null : Id(key, "person", c.Instructor), now), ct).ConfigureAwait(false);
+            foreach (var personKey in c.Enrolments)
+            {
+                var enrolmentId = Id(key, "enrolment", $"{c.Key}:{personKey}");
+                await AddIfMissing(db.CourseEnrolments, enrolmentId, () => new CourseEnrolment(enrolmentId, courseId, Id(key, "person", personKey),
+                    now.AddDays(-14), c.Instructor is null ? Id(key, "person", personKey) : Id(key, "person", c.Instructor)), ct).ConfigureAwait(false);
+            }
+        }
+
+        foreach (var e in seed.Events)
+        {
+            var eventId = Id(key, "event", e.Key);
+            if (db.Events.Local.Any(x => x.Id == eventId) || await db.Events.AnyAsync(x => x.Id == eventId, ct).ConfigureAwait(false))
+            {
+                continue;
+            }
+
+            var startsAt = new DateTimeOffset(today.AddDays(e.StartsInDays).ToDateTime(new TimeOnly(e.Hour, 0)), TimeSpan.Zero);
+            var ev = new CommunityEvent(eventId, orgId, e.Branch is null ? null : branches[e.Branch], e.SubOrganization is null ? null : subs[e.SubOrganization],
+                e.Course is null ? null : Id(key, "course", e.Course), e.Type, e.Title, e.Description, e.Location, startsAt, startsAt.AddHours(e.DurationHours),
+                Enum.Parse<EventVisibility>(e.Visibility), Enum.Parse<RegistrationMode>(e.RegistrationMode), e.Capacity, Id(key, "person", e.CreatedBy), now);
+            ev.Publish();
+            db.Events.Add(ev);
+            foreach (var r in e.Registrations)
+            {
+                var status = Enum.Parse<RegistrationStatus>(r.Status);
+                if (status == RegistrationStatus.Confirmed && !ev.TryTakeSeat())
+                {
+                    status = RegistrationStatus.Waitlisted;
+                }
+
+                db.EventRegistrations.Add(new EventRegistration(Id(key, "registration", $"{e.Key}:{r.Person}"), eventId, Id(key, "person", r.Person),
+                    status, now, status == RegistrationStatus.Invited ? Id(key, "person", e.CreatedBy) : null));
             }
         }
 

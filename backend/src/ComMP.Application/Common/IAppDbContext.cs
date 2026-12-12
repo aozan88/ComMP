@@ -1,4 +1,6 @@
 using ComMP.Domain.Audit;
+using ComMP.Domain.Courses;
+using ComMP.Domain.Events;
 using ComMP.Domain.IdentityAccess;
 using ComMP.Domain.Organization;
 using ComMP.Domain.People;
@@ -17,6 +19,9 @@ public interface IAppDbContext
     DbSet<SubOrganization> SubOrganizations { get; }
     DbSet<Person> People { get; }
     DbSet<ContactPoint> ContactPoints { get; }
+    DbSet<FollowUp> FollowUps { get; }
+    DbSet<PrivacyNoticeAcknowledgement> PrivacyNoticeAcknowledgements { get; }
+    DbSet<ConsentRecord> ConsentRecords { get; }
     DbSet<UserAccount> UserAccounts { get; }
     DbSet<OrganizationMembership> Memberships { get; }
     DbSet<ScopedRoleAssignment> RoleAssignments { get; }
@@ -24,6 +29,13 @@ public interface IAppDbContext
     DbSet<OtpChallenge> OtpChallenges { get; }
     DbSet<RefreshToken> RefreshTokens { get; }
     DbSet<AuditEvent> AuditEvents { get; }
+    DbSet<CommunityEvent> Events { get; }
+    DbSet<EventRegistration> EventRegistrations { get; }
+    DbSet<Course> Courses { get; }
+    DbSet<CourseEnrolment> CourseEnrolments { get; }
+
+    /// <summary>Used to reset tracked state before retrying after a concurrency conflict.</summary>
+    Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker ChangeTracker { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -19,6 +19,9 @@ export function Layout() {
               <NavLink to="/admin" end>
                 {t.me}
               </NavLink>
+              {can('People.Read') && <NavLink to="/admin/people">{t.peopleNav}</NavLink>}
+              {can('Event.Manage') && <NavLink to="/admin/events">{t.events}</NavLink>}
+              {(can('Course.Manage') || can('Course.Teach')) && <NavLink to="/admin/courses">{t.courses}</NavLink>}
               {can('Roles.Manage') && <NavLink to="/admin/access">{t.access}</NavLink>}
               {can('Audit.Read') && <NavLink to="/admin/audit">{t.audit}</NavLink>}
             </>

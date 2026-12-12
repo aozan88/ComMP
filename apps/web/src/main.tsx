@@ -8,6 +8,10 @@ import { AccessAdmin } from './pages/admin/AccessAdmin';
 import { AuditLog } from './pages/admin/AuditLog';
 import { RequireSession } from './pages/admin/RequireSession';
 import { Login } from './pages/Login';
+import { Courses } from './pages/events/Courses';
+import { ManageEvents } from './pages/events/ManageEvents';
+import { PeopleList } from './pages/people/PeopleList';
+import { PersonCard } from './pages/people/PersonCard';
 import { PublicHome } from './pages/PublicHome';
 import { SessionProvider } from './session';
 import './styles.css';
@@ -41,6 +45,38 @@ createRoot(document.getElementById('root')!).render(
               element={
                 <RequireSession>
                   <AccessAdmin />
+                </RequireSession>
+              }
+            />
+            <Route
+              path="admin/people"
+              element={
+                <RequireSession>
+                  <PeopleList />
+                </RequireSession>
+              }
+            />
+            <Route
+              path="admin/people/:personId"
+              element={
+                <RequireSession>
+                  <PersonCard />
+                </RequireSession>
+              }
+            />
+            <Route
+              path="admin/events"
+              element={
+                <RequireSession>
+                  <ManageEvents />
+                </RequireSession>
+              }
+            />
+            <Route
+              path="admin/courses"
+              element={
+                <RequireSession>
+                  <Courses />
                 </RequireSession>
               }
             />

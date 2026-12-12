@@ -1,37 +1,235 @@
 {
   "//": "Synthetic demo data for ComMP-Budox. Adults only (D-19). Every person, e-mail and phone number is fictional (example.test). Safe to re-run.",
-  "organization": { "name": "Budox", "slug": "budox", "timeZone": "Europe/Berlin" },
+  "organization": {
+    "name": "Budox",
+    "slug": "budox",
+    "timeZone": "Europe/Berlin"
+  },
   "branches": [
-    { "key": "standort-demo", "name": "Standort Demo", "city": "Berlin" }
+    {
+      "key": "standort-demo",
+      "name": "Standort Demo",
+      "city": "Berlin"
+    }
   ],
   "subOrganizations": [],
   "people": [
     {
-      "key": "anna", "givenName": "Anna", "familyName": "Beispiel", "language": "de", "email": "anna@budox.example.test", "account": true,
-      "relationships": [ { "type": "Member", "defaultBranch": "standort-demo" } ],
-      "roles": [ { "role": "OrgAdmin", "scope": "Organization" } ]
+      "key": "anna",
+      "givenName": "Anna",
+      "familyName": "Beispiel",
+      "language": "de",
+      "email": "anna@budox.example.test",
+      "account": true,
+      "relationships": [
+        {
+          "type": "Member",
+          "defaultBranch": "standort-demo"
+        }
+      ],
+      "roles": [
+        {
+          "role": "OrgAdmin",
+          "scope": "Organization"
+        }
+      ]
     },
     {
-      "key": "jonas", "givenName": "Jonas", "familyName": "Muster", "language": "de", "email": "jonas@budox.example.test", "account": true,
-      "relationships": [ { "type": "Member", "defaultBranch": "standort-demo" } ],
-      "roles": [ { "role": "BranchAdmin", "scope": "Branch", "scopeKey": "standort-demo" } ]
+      "key": "jonas",
+      "givenName": "Jonas",
+      "familyName": "Muster",
+      "language": "de",
+      "email": "jonas@budox.example.test",
+      "account": true,
+      "relationships": [
+        {
+          "type": "Member",
+          "defaultBranch": "standort-demo"
+        }
+      ],
+      "roles": [
+        {
+          "role": "BranchAdmin",
+          "scope": "Branch",
+          "scopeKey": "standort-demo"
+        }
+      ]
     },
     {
-      "key": "lena", "givenName": "Lena", "familyName": "Probe", "language": "de", "email": "lena@budox.example.test", "account": true,
-      "roles": [ { "role": "Instructor", "scope": "Branch", "scopeKey": "standort-demo" } ]
+      "key": "lena",
+      "givenName": "Lena",
+      "familyName": "Probe",
+      "language": "de",
+      "email": "lena@budox.example.test",
+      "account": true,
+      "roles": [
+        {
+          "role": "Instructor",
+          "scope": "Branch",
+          "scopeKey": "standort-demo"
+        }
+      ]
     },
     {
-      "key": "paul", "givenName": "Paul", "familyName": "Testmann", "language": "de", "email": "paul@budox.example.test", "account": true,
-      "relationships": [ { "type": "Member", "defaultBranch": "standort-demo" } ],
-      "roles": [ { "role": "Finance", "scope": "Organization" } ]
+      "key": "paul",
+      "givenName": "Paul",
+      "familyName": "Testmann",
+      "language": "de",
+      "email": "paul@budox.example.test",
+      "account": true,
+      "relationships": [
+        {
+          "type": "Member",
+          "defaultBranch": "standort-demo"
+        }
+      ],
+      "roles": [
+        {
+          "role": "Finance",
+          "scope": "Organization"
+        }
+      ]
     },
     {
-      "key": "mert", "givenName": "Mert", "familyName": "Örnek", "language": "tr", "email": "mert@budox.example.test", "account": true,
-      "relationships": [ { "type": "Member", "defaultBranch": "standort-demo" } ]
+      "key": "mert",
+      "givenName": "Mert",
+      "familyName": "Örnek",
+      "language": "tr",
+      "email": "mert@budox.example.test",
+      "account": true,
+      "relationships": [
+        {
+          "type": "Member",
+          "defaultBranch": "standort-demo"
+        }
+      ]
     },
     {
-      "key": "sophie", "givenName": "Sophie", "familyName": "Gast", "language": "de", "phone": "+49 30 0000 0001",
-      "relationships": [ { "type": "Attendant", "defaultBranch": "standort-demo" } ]
+      "key": "sophie",
+      "givenName": "Sophie",
+      "familyName": "Gast",
+      "language": "de",
+      "phone": "+49 30 0000 0001",
+      "relationships": [
+        {
+          "type": "Attendant",
+          "defaultBranch": "standort-demo"
+        }
+      ]
+    },
+    {
+      "key": "tobias",
+      "givenName": "Tobias",
+      "familyName": "Interessent",
+      "language": "de",
+      "email": "tobias@budox.example.test",
+      "registeredBranch": "standort-demo",
+      "source": "Probetraining",
+      "responsible": "jonas",
+      "followUps": [
+        {
+          "author": "lena",
+          "daysAgo": 4,
+          "engagement": "new",
+          "participationTendency": "interested",
+          "developmentStage": "introductory",
+          "action": "message",
+          "observations": [
+            "asked_questions"
+          ],
+          "nextInDays": 2,
+          "summary": "Probetraining besucht, hat Fragen gestellt. Nachricht mit Kurszeiten folgt.",
+          "privateNote": "Fragt nach Ermäßigung; nur für berechtigtes Team."
+        }
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "key": "boxing",
+      "title": "Boxen",
+      "schedule": "Mo/Mi 18:00–19:30",
+      "branch": "standort-demo",
+      "instructor": "lena",
+      "capacity": 20,
+      "startsInDays": -21,
+      "enrolments": [
+        "mert"
+      ]
+    },
+    {
+      "key": "mma",
+      "title": "MMA",
+      "schedule": "Di/Do 19:00–20:30",
+      "branch": "standort-demo",
+      "instructor": "lena",
+      "capacity": 20,
+      "startsInDays": -21,
+      "enrolments": []
+    },
+    {
+      "key": "kickboxing",
+      "title": "Kickboxen",
+      "schedule": "Mi 19:30–21:00",
+      "branch": "standort-demo",
+      "instructor": "lena",
+      "capacity": 20,
+      "startsInDays": -21,
+      "enrolments": []
+    },
+    {
+      "key": "taekwondo",
+      "title": "Taekwondo",
+      "schedule": "Sa 10:00–11:30",
+      "branch": "standort-demo",
+      "instructor": "lena",
+      "capacity": 20,
+      "startsInDays": -21,
+      "enrolments": []
+    }
+  ],
+  "events": [
+    {
+      "key": "fight-night",
+      "type": "sports",
+      "title": "Fight Night",
+      "description": "Öffentlicher Wettkampfabend.",
+      "location": "Standort Demo, Halle",
+      "branch": "standort-demo",
+      "startsInDays": 10,
+      "hour": 17,
+      "durationHours": 4,
+      "visibility": "Public",
+      "registrationMode": "Open",
+      "capacity": 150,
+      "createdBy": "jonas",
+      "registrations": [
+        {
+          "person": "sophie",
+          "status": "Confirmed"
+        }
+      ]
+    },
+    {
+      "key": "camp",
+      "type": "camp",
+      "title": "Trainingscamp (auf Einladung)",
+      "description": "Wochenendcamp für eingeladene Teilnehmende.",
+      "location": "Sportschule",
+      "branch": "standort-demo",
+      "startsInDays": 20,
+      "hour": 8,
+      "durationHours": 48,
+      "visibility": "Referral",
+      "registrationMode": "InviteOnly",
+      "capacity": 16,
+      "createdBy": "jonas",
+      "registrations": [
+        {
+          "person": "mert",
+          "status": "Invited"
+        }
+      ]
     }
   ]
 }

@@ -5,6 +5,7 @@ using ComMP.Domain.People;
 using ComMP.Infrastructure.Persistence;
 using ComMP.Infrastructure.Seeding;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ComMP.IntegrationTests;
@@ -27,8 +28,45 @@ public abstract class SeededApi : IAsyncLifetime
         await TestProducts.SeedAsync(Factory, _product);
     }
 
+    private readonly System.Collections.Concurrent.ConcurrentBag<Guid> _created = [];
+
+    /// <summary>Marks a person created by a test; it is deleted, with its links, when the fixture ends.</summary>
+    public void Track(Guid personId) => _created.Add(personId);
+
+    private readonly System.Collections.Concurrent.ConcurrentBag<Guid> _events = [];
+    private readonly System.Collections.Concurrent.ConcurrentBag<Guid> _courses = [];
+
+    /// <summary>Marks an event created by a test; it, its registrations and guest leads it created are deleted at the end.</summary>
+    public void TrackEvent(Guid eventId) => _events.Add(eventId);
+
+    public void TrackCourse(Guid courseId) => _courses.Add(courseId);
+
     public async ValueTask DisposeAsync()
     {
+        using (var cleanup = Factory.Services.CreateScope())
+        {
+            var db = cleanup.ServiceProvider.GetRequiredService<CommpDbContext>();
+            var events = _events.ToList();
+            var guests = await db.EventRegistrations.Where(r => events.Contains(r.EventId))
+                .Join(db.People.Where(p => p.Source != null && p.Source.StartsWith("event:")), r => r.PersonId, p => p.Id, (r, p) => p.Id)
+                .ToListAsync();
+            guests.ForEach(_created.Add);
+            await db.Events.Where(e => events.Contains(e.Id)).ExecuteDeleteAsync();
+            var courses = _courses.ToList();
+            await db.Courses.Where(c => courses.Contains(c.Id)).ExecuteDeleteAsync();
+        }
+
+        var ids = _created.ToList();
+        if (ids.Count > 0)
+        {
+            using var scope = Factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<CommpDbContext>();
+            await db.RoleAssignments.Where(a => ids.Contains(a.PersonId)).ExecuteDeleteAsync();
+            await db.BranchAccesses.Where(a => ids.Contains(a.PersonId)).ExecuteDeleteAsync();
+            await db.Memberships.Where(a => ids.Contains(a.PersonId)).ExecuteDeleteAsync();
+            await db.People.Where(p => ids.Contains(p.Id)).ExecuteDeleteAsync();
+        }
+
         await Factory.DisposeAsync();
         GC.SuppressFinalize(this);
     }
@@ -75,6 +113,7 @@ public abstract class SeededApi : IAsyncLifetime
             db.People.Add(person);
             return Task.CompletedTask;
         });
+        Track(person.Id);
         return person.Id;
     }
 }

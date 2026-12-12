@@ -29,6 +29,54 @@ public sealed class Person : Entity
 
     public IReadOnlyList<ContactPoint> Contacts => _contacts;
 
+    /// <summary>Branch that registered the person; scopes leads who have no relationship yet.</summary>
+    public Guid? RegisteredBranchId { get; private set; }
+
+    public void RegisterAt(Guid branchId) => RegisteredBranchId ??= branchId;
+
+    /// <summary>How the person found the organization (PEOPLE-02), e.g. "Seminar", "Referral".</summary>
+    public string? Source { get; private set; }
+
+    public DateOnly? FirstContactOn { get; private set; }
+
+    /// <summary>Staff member responsible for following up (PEOPLE-02).</summary>
+    public Guid? ResponsiblePersonId { get; private set; }
+
+    public DateOnly? NextFollowUpOn { get; private set; }
+
+    /// <summary>Latest selections from follow-ups: option keys from the organization's configuration (PEOPLE-06).</summary>
+    public string? Engagement { get; private set; }
+
+    public string? ParticipationTendency { get; private set; }
+
+    public string? DevelopmentStage { get; private set; }
+
+    public DateTimeOffset? LastFollowUpAtUtc { get; private set; }
+
+    public void UpdateTracking(string? source, DateOnly? firstContactOn, Guid? responsiblePersonId, DateOnly? nextFollowUpOn)
+    {
+        Source = Guard.Optional(source, nameof(Source), 100);
+        FirstContactOn = firstContactOn;
+        ResponsiblePersonId = responsiblePersonId;
+        NextFollowUpOn = nextFollowUpOn;
+    }
+
+    /// <summary>Applies a confirmed follow-up to the profile card's current state.</summary>
+    public void ApplyFollowUp(FollowUp followUp)
+    {
+        ArgumentNullException.ThrowIfNull(followUp);
+        if (followUp.PersonId != Id)
+        {
+            throw new DomainException("validation", "The follow-up belongs to another person.");
+        }
+
+        Engagement = followUp.Engagement ?? Engagement;
+        ParticipationTendency = followUp.ParticipationTendency ?? ParticipationTendency;
+        DevelopmentStage = followUp.DevelopmentStage ?? DevelopmentStage;
+        NextFollowUpOn = followUp.NextFollowUpOn;
+        LastFollowUpAtUtc = followUp.RecordedAtUtc;
+    }
+
     public void Rename(string givenName, string familyName)
     {
         GivenName = Guard.Required(givenName, nameof(GivenName), 100);

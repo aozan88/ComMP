@@ -1,5 +1,7 @@
 using ComMP.Application.Common;
 using ComMP.Domain.Audit;
+using ComMP.Domain.Courses;
+using ComMP.Domain.Events;
 using ComMP.Domain.IdentityAccess;
 using ComMP.Domain.Organization;
 using ComMP.Domain.People;
@@ -17,6 +19,9 @@ public sealed class CommpDbContext(DbContextOptions<CommpDbContext> options) : D
     public DbSet<Branch> Branches => Set<Branch>();
     public DbSet<SubOrganization> SubOrganizations => Set<SubOrganization>();
     public DbSet<Person> People => Set<Person>();
+    public DbSet<FollowUp> FollowUps => Set<FollowUp>();
+    public DbSet<PrivacyNoticeAcknowledgement> PrivacyNoticeAcknowledgements => Set<PrivacyNoticeAcknowledgement>();
+    public DbSet<ConsentRecord> ConsentRecords => Set<ConsentRecord>();
     public DbSet<ContactPoint> ContactPoints => Set<ContactPoint>();
     public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
     public DbSet<OrganizationMembership> Memberships => Set<OrganizationMembership>();
@@ -25,6 +30,10 @@ public sealed class CommpDbContext(DbContextOptions<CommpDbContext> options) : D
     public DbSet<OtpChallenge> OtpChallenges => Set<OtpChallenge>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+    public DbSet<CommunityEvent> Events => Set<CommunityEvent>();
+    public DbSet<EventRegistration> EventRegistrations => Set<EventRegistration>();
+    public DbSet<Course> Courses => Set<Course>();
+    public DbSet<CourseEnrolment> CourseEnrolments => Set<CourseEnrolment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -15,6 +15,26 @@ export type OrganizationStructure = Schemas['OrganizationStructureDto'];
 export type PersonSummary = Schemas['PersonSummaryDto'];
 export type PersonAccess = Schemas['PersonAccessDto'];
 export type AuditEvent = Schemas['AuditEventDto'];
+export type PersonListItem = Schemas['PersonListItemDto'];
+export type PersonCard = Schemas['PersonCardDto'];
+export type FollowUp = Schemas['FollowUpDto'];
+export type FollowUpOptions = Schemas['FollowUpOptionsDto'];
+export type FollowUpChoice = Schemas['FollowUpChoiceDto'];
+export type Privacy = Schemas['PrivacyDto'];
+export type CreatePersonRequest = Schemas['CreatePersonRequest'];
+export type RecordFollowUpRequest = Schemas['RecordFollowUpRequest'];
+export type EventSummary = Schemas['EventDto'];
+export type MyRegistration = Schemas['MyRegistrationDto'];
+export type EventRegistration = Schemas['RegistrationDto'];
+export type SaveEventRequest = Schemas['SaveEventRequest'];
+export type Course = Schemas['CourseDto'];
+export type CourseEnrolment = Schemas['EnrolmentDto'];
+export type MyEnrolment = Schemas['MyEnrolmentDto'];
+
+/** EVT-01 event types; labels are translated by each client. */
+export const eventTypes = ['seminar', 'workshop', 'debate', 'trip', 'camp', 'concert', 'exhibition', 'sports', 'training', 'custom'] as const;
+export const eventVisibilities = ['Public', 'Private', 'Referral'] as const;
+export const registrationModes = ['Open', 'RequestApproval', 'InviteOnly', 'MemberOnly'] as const;
 
 /** Permission roles (O-2). Relationships (Attendant, Member, Volunteer) are not roles. */
 export const permissionRoles = [

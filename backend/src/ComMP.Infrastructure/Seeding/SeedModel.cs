@@ -7,6 +7,54 @@ public sealed class SeedFile
     public List<SeedUnit> Branches { get; init; } = [];
     public List<SeedUnit> SubOrganizations { get; init; } = [];
     public List<SeedPerson> People { get; init; } = [];
+    public List<SeedCourse> Courses { get; init; } = [];
+    public List<SeedEvent> Events { get; init; } = [];
+}
+
+public sealed class SeedCourse
+{
+    public required string Key { get; init; }
+    public required string Title { get; init; }
+    public string? Description { get; init; }
+    public string? Schedule { get; init; }
+    public required string Branch { get; init; }
+    public string? SubOrganization { get; init; }
+    public string? Instructor { get; init; }
+    public int? Capacity { get; init; }
+
+    /// <summary>Start relative to the seeding day, so the demo always looks current.</summary>
+    public int StartsInDays { get; init; }
+    public List<string> Enrolments { get; init; } = [];
+}
+
+public sealed class SeedEvent
+{
+    public required string Key { get; init; }
+    public required string Type { get; init; }
+    public required string Title { get; init; }
+    public string? Description { get; init; }
+    public string? Location { get; init; }
+    public string? Branch { get; init; }
+    public string? SubOrganization { get; init; }
+    public string? Course { get; init; }
+    public int StartsInDays { get; init; }
+
+    /// <summary>Start time, UTC hour.</summary>
+    public int Hour { get; init; } = 16;
+    public int DurationHours { get; init; } = 2;
+    public string Visibility { get; init; } = "Public";
+    public string RegistrationMode { get; init; } = "Open";
+    public int? Capacity { get; init; }
+    public required string CreatedBy { get; init; }
+    public List<SeedRegistration> Registrations { get; init; } = [];
+}
+
+public sealed class SeedRegistration
+{
+    public required string Person { get; init; }
+
+    /// <summary>Invited, Requested or Confirmed.</summary>
+    public required string Status { get; init; }
 }
 
 public sealed class SeedOrganization
@@ -37,6 +85,31 @@ public sealed class SeedPerson
 
     public List<SeedRelationship> Relationships { get; init; } = [];
     public List<SeedRole> Roles { get; init; } = [];
+
+    /// <summary>Branch key that registered a lead who has no relationship yet.</summary>
+    public string? RegisteredBranch { get; init; }
+
+    public string? Source { get; init; }
+
+    /// <summary>Key of the staff member responsible for following up.</summary>
+    public string? Responsible { get; init; }
+
+    public List<SeedFollowUp> FollowUps { get; init; } = [];
+}
+
+/// <summary>A follow-up recorded <see cref="DaysAgo"/> days before seeding; dates stay relative so the demo always looks current.</summary>
+public sealed class SeedFollowUp
+{
+    public required string Author { get; init; }
+    public int DaysAgo { get; init; }
+    public string? Engagement { get; init; }
+    public string? ParticipationTendency { get; init; }
+    public string? DevelopmentStage { get; init; }
+    public string? Action { get; init; }
+    public List<string> Observations { get; init; } = [];
+    public int? NextInDays { get; init; }
+    public required string Summary { get; init; }
+    public string? PrivateNote { get; init; }
 }
 
 public sealed class SeedRelationship

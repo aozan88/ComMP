@@ -61,6 +61,10 @@ Sign in at `/login` with one of these addresses. In Development the 6-digit code
 | Budox | `paul@budox.example.test` | Member | Finance |
 | Budox | `mert@budox.example.test` | Member | none |
 
+People without a login, for the people pages (`/admin/people`): Selin (AF Attendant) and the leads Emre (AF) and Tobias (Budox), each with seeded follow-ups. Try Burak (AF) or Lena (Budox) for the quick follow-up and restricted notes, Mehmet to register a person, and Deniz to see that Owner can read people but not restricted notes.
+
+Events and courses: the home page lists the events the visitor may see (guests can send a participation request without an account). Ayşe is invited to the AF referral dinner and enrolled in Tai Chi; Mert is invited to the Budox camp and enrolled in Boxen. Staff pages: `/admin/events` (Mehmet, Burak, Elif) and `/admin/courses` (Burak teaches Tai Chi, Lena the Budox courses).
+
 Local connection strings and auth keys (throwaway values, local only) are in `deployments/<product>/appsettings/appsettings.Development.json`. Staging and production pass `ConnectionStrings__Default` (runtime role), `ConnectionStrings__Migrations` (owner role), `Auth__SigningKey` and `Auth__HashKey` as environment variables or `dotnet user-secrets`; the API refuses to start outside Development with the `dev-` keys. Never commit real credentials.
 
 ### Mobile (Android)

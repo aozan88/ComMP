@@ -1,6 +1,9 @@
 using ComMP.Application.Audit;
+using ComMP.Application.Courses;
+using ComMP.Application.Events;
 using ComMP.Application.IdentityAccess;
 using ComMP.Application.Organization;
+using ComMP.Application.People;
 using ComMP.Application.Platform;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,6 +25,12 @@ public static class DependencyInjection
         services.AddScoped<MeService>();
         services.AddScoped<AccessAdministration>();
         services.AddScoped<PeopleDirectory>();
+        services.AddScoped<PeopleAccess>();
+        services.AddScoped<PeopleService>();
+        services.AddSingleton<INoteRewriter, NoNoteRewriter>();
+        services.AddScoped<EventsService>();
+        services.AddScoped<CoursesService>();
+        services.AddOptions<FollowUpOptions>().BindConfiguration(FollowUpOptions.SectionName);
 
         return services;
     }
