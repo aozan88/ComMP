@@ -434,3 +434,13 @@ Small choices made while building the skeleton; none changes a baseline decision
 - **Recording a follow-up updates the card** (engagement, tendency, stage, next follow-up, last follow-up). A follow-up without a next date clears the scheduled one.
 - **Privacy (D-24).** Notice acknowledgement and consent are separate tables; consent is per purpose from configuration, one active record per purpose, and withdrawal keeps history.
 - **Payment summary (D-07).** The card carries a `paymentSummary` slot only for callers with `People.PaymentSummary.Read` in scope; Finance fills it in slice E.
+
+### D-32 · TECH · DECIDED — Slice D (events and courses) implementation choices
+
+- **Visibility (EVT-02).** Public: everyone, including anonymous callers. Private: people with an active relationship with the organization (or already registered). Referral: only people with an invitation or registration. Event managers see every event in their `Event.Manage` scope. Drafts are staff-only.
+- **Registration (EVT-03).** Open confirms or waitlists by capacity; RequestApproval waits for staff; InviteOnly and Referral need a staff invitation, which the person accepts; MemberOnly needs an active Member relationship (403 `not_eligible` otherwise). Course-level eligibility is P1.
+- **Capacity (EVT-04).** The event keeps a confirmed count, protected by PostgreSQL `xmin` optimistic concurrency with up to three retries, so parallel requests cannot oversell the last seat (tested). Cancelling or declining a confirmed seat promotes the oldest waitlisted registration.
+- **Guest requests.** `POST /api/events/{id}/guest-requests` needs no account (rate limited like auth). It records a lead at the event's branch, a privacy-notice acknowledgement and a Requested registration, and always answers 202. Leads are not merged by contact (D-27).
+- **Approval can start a relationship** (Attendant or Member, MVP_SCOPE §7 step 3). That part needs `People.Update` at the branch; an event manager without it can still confirm the seat.
+- **Courses.** A course belongs to one branch (optionally a sub-organization) and has one instructor. An enrolment is course participation, not a relationship, and grants nothing (O-2). Course managers enrol; instructors (`Course.Teach` or the named instructor) see the roster and change enrolment status. Course fees arrive with Finance (slice E).
+- The domain type is `CommunityEvent` (CA1716 forbids `Event`); the table is `event`.
